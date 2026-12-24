@@ -6,13 +6,13 @@ form { gap: 16px; }
 label { gap: 6px; color: #ccc; font-size: .9rem; }
 input { background: #222; color: #fff; border: 1px solid #3a3a3a; border-radius: 8px; padding: .75rem .9rem; font-size: 1rem; transition: border-color .15s, box-shadow .15s; }
 input:hover { border-color: #555; }
-input:focus { outline: 0; border-color: #e8374f; box-shadow: 0 0 0 3px #e8374f40; }
+input:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
 small { color: #f87171; }
-button { background: #e8374f; color: #fff; border: 0; border-radius: 8px; font-weight: 700; padding: .85rem; margin-top: 4px; transition: background .15s; }
-button:hover { background: #cf2a41; }
+button { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 8px; font-weight: 700; padding: .85rem; margin-top: 4px; transition: background .15s; }
+button:hover { background: var(--accent-hover); }
 button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 p { color: #aaa; }
-a { color: #ff6b7d; text-decoration: none; }
+a { color: var(--accent-text); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 18px; }
 .note { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid #2a2a2a; font-size: .8rem; }

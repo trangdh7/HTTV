@@ -108,8 +108,8 @@ tbody tr:last-child td {
 }
 
 .status.live {
-  color: #ff5a73;
-  background: #f2355326;
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
 }
 
 .status.published {

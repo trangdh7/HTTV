@@ -1,3 +1,4 @@
+import { online, upload } from '../../../remote';
 import { CategoryService } from '../../categories/category.service';
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -109,7 +110,7 @@ export class QuickAddFormComponent {
     let url = link.url;
     if (chosen) {
       try {
-        url = await saveVideo(chosen);
+        url = online ? String(await upload(chosen)) : await saveVideo(chosen);
       } catch {
         this.saveError.set(true);
         this.saving.set(false);
@@ -130,10 +131,10 @@ export class QuickAddFormComponent {
       description: description.trim(),
     };
     // Trình duyệt hết chỗ thì giữ form lại để người dùng không mất nội dung đã nhập.
-    this.saveError.set(!this.content.add(item));
+    this.saveError.set(!await this.content.add(item));
     this.saving.set(false);
     if (this.saveError()) {
-      if (chosen) void deleteVideo(url);
+      if (chosen && !online) void deleteVideo(url);
       return;
     }
     this.done.emit();

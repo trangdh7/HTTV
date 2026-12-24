@@ -5,5 +5,7 @@
   "save": "Add to watchlist",
   "others": "More to watch",
   "start": "Play",
-  "missing": "This video file is no longer stored in the browser."
+  "missing": "This video file is no longer stored in the browser.",
+  "locked": "Your plan does not include {content}.",
+  "upgrade": "View plans"
 }

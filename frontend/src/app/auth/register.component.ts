@@ -1,3 +1,4 @@
+import { online, signIn, commit } from '../remote';
 import { I18nService } from '../i18n/i18n.service';
 import { Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -62,11 +63,16 @@ export class RegisterComponent {
     confirm: ['', Validators.required],
   });
 
-  submit() {
+  async submit() {
     this.form.markAllAsTouched();
     const { name, email, phone, password, confirm } = this.form.getRawValue();
     this.mismatch.set(!!confirm && password !== confirm);
     if (this.form.invalid || this.mismatch()) return;
+    if (online) {
+      const ok = await commit(()=>signIn({name:name.trim(),email,phone,password},true));
+      if (ok) location.assign(this.i18n.link(this.returnUrl()==='packages' ? 'packages' : this.returnUrl()==='profile' ? 'profile' : 'profile'));
+      return;
+    }
     this.account.register({ name: name.trim(), email, phone });
     // returnUrl là tên trang (ví dụ 'packages') để đúng ở mọi ngôn ngữ.
     this.router.navigateByUrl(this.i18n.link(this.returnUrl() === 'packages' ? 'packages' : this.returnUrl() === 'profile' ? 'profile' : 'profile'));

@@ -6,7 +6,23 @@
   </span>
 </div>
 <div class="grid">
-  <app-live-card [event]="live" />
+  @if (stats) {
+    <div class="wide stats">
+      <span>{{ t('admin.channels') }} · {{ stats.channels }}</span>
+      <span>{{ t('admin.library') }} · {{ stats.videos }}</span>
+      <span>{{ t('packages.customers') }} · {{ stats.customers }}</span>
+      <span>{{ t('packages.waiting') }} · {{ stats.pendingOrders }}</span>
+    </div>
+  }
+  @for (order of orders; track order.id) {
+    <div class="wide stats">
+      <strong>#{{ order.id }} · {{ order.planId }}</strong>
+      <span>TV{{ order.userId }} · {{ i18n.number(+order.total) }} VNĐ</span>
+      <button (click)="decide(order.id,'active')">{{ t('packages.approve') }}</button>
+      <button (click)="decide(order.id,'cancelled')">{{ t('packages.reject') }}</button>
+    </div>
+  }
+  @if (live) { <app-live-card [event]="live" /> }
   <app-upcoming-list [items]="upcoming" />
   <app-recent-table class="wide" [items]="recent()" />
 </div>

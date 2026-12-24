@@ -39,3 +39,7 @@ h1 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.stats { display:flex; flex-wrap:wrap; gap:20px; padding:20px; background:var(--admin-panel); border-radius:12px; }
+.stats {align-items:center;}
+.stats button {border:1px solid #535565; border-radius:8px; background:transparent; color:inherit; cursor:pointer;}
+.stats button:first-of-type {margin-left:auto; background:var(--admin-accent); border-color:transparent;}

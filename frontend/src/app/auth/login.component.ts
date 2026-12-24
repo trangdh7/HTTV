@@ -1,3 +1,4 @@
+import { online, signIn, commit } from '../remote';
 import { I18nService } from '../i18n/i18n.service';
 import { Component, inject, input } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -46,9 +47,14 @@ export class LoginComponent {
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
-  submit() {
+  async submit() {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
+    if (online) {
+      const ok = await commit(()=>signIn(this.form.getRawValue()));
+      if (ok) location.assign(this.i18n.link(this.returnUrl()==='packages' ? 'packages' : this.returnUrl()==='profile' ? 'profile' : 'home'));
+      return;
+    }
     this.account.login(this.form.getRawValue().email);
     // returnUrl là tên trang (ví dụ 'packages') để đúng ở mọi ngôn ngữ.
     this.router.navigateByUrl(this.i18n.link(this.returnUrl() === 'packages' ? 'packages' : this.returnUrl() === 'profile' ? 'profile' : 'home'));

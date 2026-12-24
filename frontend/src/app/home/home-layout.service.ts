@@ -1,3 +1,4 @@
+import { online, rows, api, upload, commit } from '../remote';
 import { Injectable, inject, signal } from '@angular/core';
 import { CategoryService } from '../admin/categories/category.service';
 import { ChannelService } from '../admin/channels/channel.service';
@@ -29,6 +30,7 @@ export interface Layout {
 
 const key = 'demo-home-layout';
 function load(): Layout {
+  if (online) return rows<Layout>('home')[0];
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? 'null');
     if (Array.isArray(data?.rows) && Array.isArray(data?.banners)) return data;
@@ -58,6 +60,14 @@ export class HomeLayoutService {
   saved = signal(load());
 
   save(layout: Layout) {
+    if (online) return commit(async()=>{
+      const next = structuredClone(layout);
+      for (const banner of next.banners) {
+        if (banner.image) banner.image = String(await upload(banner.image));
+      }
+      await api('admin/home','PUT',next);
+      this.saved.set(next);
+    });
     try {
       localStorage.setItem(key, JSON.stringify(layout));
       this.saved.set(structuredClone(layout));

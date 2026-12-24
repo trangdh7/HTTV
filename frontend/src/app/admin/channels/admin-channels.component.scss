@@ -129,7 +129,7 @@ tr.dragging {
   }
 
   &[aria-checked='true'] {
-    background: var(--admin-accent);
+    background: var(--admin-accent); color: var(--on-accent);
   }
 
   &[aria-checked='true']::after {

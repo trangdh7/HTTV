@@ -1,3 +1,4 @@
+import { online, rows, reload, api, commit, categoryId } from '../../remote';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { I18nService } from '../../i18n/i18n.service';
 import type { Key } from '../../i18n/types';
@@ -31,6 +32,7 @@ export function channelId(id: string) {
 }
 
 function load(): Category[] {
+  if (online) return rows<Category & {code:string}>('categories').map(c=>({id:c.code,kind:c.kind,visible:c.visible,name:c.name ?? undefined}));
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
     if (Array.isArray(saved)) return saved;
@@ -60,6 +62,23 @@ export class CategoryService {
   }
 
   save(items: Category[]) {
+    if (online) return commit(async()=>{
+      const old = this.items();
+      for (const item of old) {
+        if (!items.some(c=>c.id===item.id)) await api('categories/'+categoryId(item.id),'DELETE');
+      }
+      for (const [index,item] of items.entries()) {
+        if (old[index]===item) continue;
+        const exists = old.some(c=>c.id===item.id);
+        const def = defaults[item.id];
+        await api(exists ? 'categories/'+categoryId(item.id) : 'categories',exists?'PUT':'POST',{
+          code:item.id,name:item.name,nameKey:def?.[3] ?? item.id,kind:item.kind,visible:item.visible,
+          icon:def?.[1],color:def?.[2],sortOrder:index+1,
+        });
+      }
+      await reload('categories');
+      this.items.set(load());
+    });
     try {
       localStorage.setItem(storageKey, JSON.stringify(items));
       this.items.set(items);

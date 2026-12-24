@@ -25,7 +25,7 @@ import { IconComponent } from './icon.component';
     .frame { display: grid; grid-template-columns: 1fr 1fr; max-width: 920px; margin: 0 auto; overflow: hidden;
       background: #181818; border: 1px solid #2a2a2a; border-radius: 14px; box-shadow: 0 24px 60px #0009; }
     aside { display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 40px;
-      background: radial-gradient(circle at 85% 10%, #ff5c7266, transparent 55%), linear-gradient(150deg, #a5142b, #4a0d18 55%, #1d0a0e); }
+      background: radial-gradient(circle at 85% 10%, color-mix(in srgb, var(--accent-text) 40%, transparent), transparent 55%), linear-gradient(150deg, color-mix(in srgb, var(--accent) 70%, #000), color-mix(in srgb, var(--accent) 30%, #000) 55%, color-mix(in srgb, var(--accent) 12%, #000)); }
     .play { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #ffffff26; border: 1px solid #ffffff55; }
     h2 { margin: 0; font-size: 1.9rem; line-height: 1.25; }
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; color: #ffe3e7; }

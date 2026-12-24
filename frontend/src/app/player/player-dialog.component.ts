@@ -2,6 +2,9 @@ import { I18nService } from '../i18n/i18n.service';
 import { IconComponent } from '../shared/icon.component';
 import { Component, ElementRef, computed, effect, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
+import { Router, RouterLink } from '@angular/router';
+import { AccessService } from '../packages/access';
+import { ACCESS } from '../packages/plans';
 import { parseMediaLink } from '../admin/quick-add/media-link';
 import { background } from '../home/tile';
 import { PlayerService } from './player.service';
@@ -9,7 +12,7 @@ import { LOCAL_PREFIX, loadVideo } from './video-store';
 
 @Component({
   selector: 'app-player-dialog',
-  imports: [IconComponent],
+  imports: [IconComponent, RouterLink],
   templateUrl: './player-dialog.component.html',
   styleUrl: './player-dialog.component.scss',
 })
@@ -19,6 +22,14 @@ export class PlayerDialogComponent {
   tr = this.i18n.tr;
   player = inject(PlayerService);
   background = background;
+  access = ACCESS;
+  private router = inject(Router);
+  private rights = inject(AccessService);
+  // Trang admin xem thử được mọi nội dung.
+  locked = computed(() => {
+    const program = this.player.current();
+    return program && !this.router.url.startsWith('/admin') ? this.rights.missing(program) : undefined;
+  });
   private sanitizer = inject(DomSanitizer);
   // Chỉ nhúng YouTube với mã video đã kiểm tra định dạng.
   youtube = computed(() => {

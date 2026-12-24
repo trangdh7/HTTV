@@ -53,7 +53,8 @@ export class AdminCategoriesComponent {
   visibleRows = computed(() => this.filtered().slice(this.offset(), this.offset() + pageSize));
 
   private save(items: Category[]) {
-    if (this.catalog.save(items)) return true;
+    const saved = this.catalog.save(items);
+    if (saved !== false) return saved;
     alert(this.t('admin.saveFailed'));
     return false;
   }
@@ -62,12 +63,13 @@ export class AdminCategoriesComponent {
     this.save(this.catalog.items().map(c => c === item ? { ...c, visible: !c.visible } : c));
   }
 
-  move(from: number | null, to: number) {
+  async move(from: number | null, to: number) {
     this.dragging.set(null);
     const items = [...this.catalog.items()];
     if (from === null || from === to || !items[to]) return;
     items.splice(to, 0, items.splice(from, 1)[0]);
-    if (this.save(items)) {
+    const saved = this.save(items);
+    if (typeof saved === 'boolean' ? saved : await saved) {
       const index = this.filtered().findIndex(r => r.index === to);
       this.chosen.set(Math.floor(index / pageSize) + 1);
     }
@@ -82,7 +84,7 @@ export class AdminCategoriesComponent {
     dialog.showModal();
   }
 
-  submit(dialog: HTMLDialogElement) {
+  async submit(dialog: HTMLDialogElement) {
     const name = this.name.trim();
     if (!name) return;
     this.duplicate = this.rows().some(r => r.item !== this.editing && r.label.toLowerCase() === name.toLowerCase());
@@ -93,7 +95,8 @@ export class AdminCategoriesComponent {
     } else {
       items.push({ id: 'custom-' + Date.now(), name, kind: this.selected, visible: true });
     }
-    if (!this.save(items)) return;
+    const saved = this.save(items);
+    if (!(typeof saved === 'boolean' ? saved : await saved)) return;
     if (!this.editing) {
       this.search.set('');
       this.kind.set('');

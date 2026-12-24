@@ -5,7 +5,7 @@
   --admin-panel: #191b21;
   --admin-line: #272a32;
   --admin-muted: #9a9da8;
-  --admin-accent: #f23553;
+  --admin-accent: var(--accent);
 
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);

@@ -33,7 +33,7 @@ td {
 strong { font-size: 15px; color: #f7f8fb; }
 small { display: block; margin-top: 5px; font-size: 13px; color: #a2a8b7; }
 .logo {
-  background: #ff385419;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   width: 42px;
   height: 42px;
   border-radius: 9px;

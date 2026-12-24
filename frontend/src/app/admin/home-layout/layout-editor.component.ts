@@ -57,7 +57,7 @@ import { readPoster } from '../quick-add/poster';
     input,select,button { min-width:0; border-radius:7px; border:1px solid #343740; background:#14161b; padding:10px; }
     footer { display:flex; justify-content:flex-end; gap:10px; }
     button { padding:10px 22px; font-weight:600; }
-    [type=submit] { background:var(--admin-accent); }
+    [type=submit] { background:var(--admin-accent); color: var(--on-accent); }
     :disabled { opacity:.5; }
   `,
 })

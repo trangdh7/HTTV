@@ -11,5 +11,5 @@
   background: #424651;
 
   &::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: white; }
-  &[aria-checked=true] { background: var(--admin-accent); justify-content: flex-end; }
+  &[aria-checked=true] { background: var(--admin-accent); color: var(--on-accent); justify-content: flex-end; }
 }

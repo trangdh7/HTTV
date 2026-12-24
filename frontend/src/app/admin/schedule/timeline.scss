@@ -88,17 +88,17 @@ li.live {
   }
 
   .dot {
-    background: var(--admin-accent);
+    background: var(--admin-accent); color: var(--on-accent);
   }
 
   .card {
-    background: #f2355314;
-    border-color: #f2355366;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   }
 
   .status {
     color: var(--admin-accent);
-    background: #f2355326;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
   }
 }
 

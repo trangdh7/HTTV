@@ -1,6 +1,13 @@
 import { Component, computed, input } from '@angular/core';
 
 const PATHS = {
+  gift: 'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 9 5 0 9 4l3 4c10 1 7-8 3-4z',
+  copy: 'M9 9h12v12H9zM6 15H3V3h12v3',
+  user: 'M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M5 21v-2a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v2',
+  shuffle: 'M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3M14 9c1-2 2-3 4-3h3m-3-3 3 3-3 3',
+  box: 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
+  ticket: 'M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM9 15l6-6M9 9h.01M15 15h.01',
+  diamond: 'M2 9l4-6h12l4 6-10 12zM2 9h20M12 21L8 9l4-6 4 6z',
   braces: 'M8 3H6v7l-3 2 3 2v7h2M16 3h2v7l3 2-3 2v7h-2',
   refresh: 'M20 9a9 9 0 1 0 1 5M20 3v6h-6',
   warning: 'M11 4a1 1 0 0 1 2 0l9 16H2zM12 10v4M12 17h.01',

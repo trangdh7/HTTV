@@ -26,7 +26,7 @@ import { IconComponent } from '../../shared/icon.component';
       background: none; border: 0; border-radius: 6px; color: var(--admin-muted); font-weight: 700;
     }
     button:disabled { opacity: .4; cursor: default; }
-    button[aria-current] { background: #f2355333; color: var(--admin-accent); }
+    button[aria-current] { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--admin-accent); }
   `,
 })
 export class AdminPagerComponent {

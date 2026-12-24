@@ -43,7 +43,7 @@ import { PlayerService, Program } from '../player/player.service';
       position: absolute; top: 8px; right: 8px; display: grid; place-items: center;
       width: 28px; height: 28px; border: 1px solid #aaa; border-radius: 50%; background: rgb(0 0 0 / .55);
     }
-    .added { background: #e8374f; border-color: #e8374f; }
+    .added { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
     @media (max-width: 900px) { :host { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   `,
 })

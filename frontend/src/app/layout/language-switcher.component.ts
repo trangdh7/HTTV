@@ -46,7 +46,7 @@ import { IconComponent } from '../shared/icon.component';
       padding: .6rem .75rem; border-radius: 6px; text-align: left; white-space: nowrap;
     }
     .menu button:hover { background: #2a2a2a; }
-    .menu button.selected { color: #ff6b7d; font-weight: 700; }
+    .menu button.selected { color: var(--accent-text); font-weight: 700; }
     @media (max-width: 800px) {
       .toggle { height: 34px; padding: 0 7px; gap: 3px; font-size: .8rem; }
       .toggle app-icon:first-child { display: none; }

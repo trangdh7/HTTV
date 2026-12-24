@@ -14,7 +14,7 @@ import { ShowService } from './show.service';
   imports: [ReactiveFormsModule, RouterLink, BackLinkComponent, IconComponent],
   template: `
     <app-back-link />
-    <p><a [routerLink]="i18n.link('showNew')" style="color: #ff6b7d"><app-icon name="plus" /> {{ t('shows.add') }}</a></p>
+    <p><a [routerLink]="i18n.link('showNew')" style="color: var(--accent-text)"><app-icon name="plus" /> {{ t('shows.add') }}</a></p>
     <form [formGroup]="filter" (submit)="$event.preventDefault()">
       <input formControlName="q" [placeholder]="t('shows.searchName')" [attr.aria-label]="t('shows.searchNameLabel')" />
       <select formControlName="genre" [attr.aria-label]="t('shows.genre')">

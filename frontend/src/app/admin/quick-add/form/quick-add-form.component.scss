@@ -242,7 +242,7 @@ textarea {
     }
 
     &:checked {
-      background: var(--admin-accent);
+      background: var(--admin-accent); color: var(--on-accent);
     }
 
     &:checked::after {
@@ -304,7 +304,7 @@ button {
 
 .primary {
   padding: 0 28px;
-  background: var(--admin-accent);
+  background: var(--admin-accent); color: var(--on-accent);
   border: 0;
 }
 

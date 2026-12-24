@@ -1,0 +1,92 @@
+<header>
+  <h1>{{ t('plan.title') }}</h1>
+  <a [routerLink]="i18n.link('packages')"><app-icon name="eye" />{{ t('plan.view') }}</a>
+  <button class="add" (click)="open()"><app-icon name="plus" [size]="18" />{{ t('plan.add') }}</button>
+</header>
+@if (failed) { <p class="error" role="alert">{{ t('admin.saveFailed') }}</p> }
+<div class="grid">
+  @for (p of service.items(); track p.id) {
+    @let cover = covers[p.cover];
+    <article [style.--plan-color]="cover.color">
+      <div class="cover" [style.--position]="cover.position">
+        <span class="badge" [class.off]="!p.visible">{{ t(p.visible ? 'plan.live' : 'plan.hidden') }}</span>
+        <button class="more" [attr.aria-label]="t('admin.moreOptions') + ' · ' + tr(p.name)"
+          [attr.aria-expanded]="menu === p.id" (click)="$event.stopPropagation(); menu = menu === p.id ? null : p.id">
+          <app-icon name="more" [size]="20" />
+        </button>
+        @if (menu === p.id) {
+          <div class="menu">
+            <button (click)="open(p)">{{ t('admin.layoutEdit') }}</button>
+            <button (click)="open(p, true)">{{ t('plan.copy') }}</button>
+          </div>
+        }
+        <h2><app-icon [name]="cover.icon" [size]="24" />{{ tr(p.name) }}</h2>
+      </div>
+      <div class="body">
+        <div class="price">{{ t('packages.money', {amount: i18n.number(p.prices[1])}) }} <small>{{ t('packages.perMonth') }}</small></div>
+        <small>{{ t('plan.access') }}: @for (g of p.access; track g; let last = $last) {{{ t(access[g]) }}{{ last ? '' : ', ' }}}</small>
+        <ul>
+          @for (feature of p.features; track $index) {
+            <li><app-icon name="check" [size]="17" />{{ tr(feature) }}</li>
+          }
+        </ul>
+        <footer>
+          <button class="switch" role="switch" [attr.aria-checked]="p.visible" [attr.aria-label]="t('admin.visible') + ' ' + tr(p.name)" (click)="toggle(p)">
+            {{ t('admin.visible') }}<span></span>
+          </button>
+          <button (click)="open(p)"><app-icon name="edit" [size]="20" />{{ t('admin.layoutEdit') }}</button>
+        </footer>
+      </div>
+    </article>
+  }
+</div>
+<section>
+  <h3>{{ t('plan.prices') }} <small>{{ t('plan.unit') }}</small></h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>{{ t('plan.title') }}</th>
+        @for (m of durations; track m) { <th>{{ i18n.months(m) }}</th> }
+        <th></th>
+      </tr></thead>
+      <tbody>
+        @for (p of service.items(); track p.id) {
+          <tr>
+            <th scope="row"><app-icon [name]="covers[p.cover].icon" [style.color]="covers[p.cover].color" [size]="19" />{{ tr(p.name) }}</th>
+            @for (m of durations; track m) { <td>{{ t('packages.money', {amount: i18n.number(p.prices[m])}) }}</td> }
+            <td><button [attr.aria-label]="t('admin.edit') + ' ' + tr(p.name)" (click)="open(p)"><app-icon name="edit" [size]="18" /></button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<dialog #editor aria-labelledby="editor-title">
+  @if (draft) {
+    <form ngNativeValidate (ngSubmit)="save()">
+      <h2 id="editor-title">{{ t(original ? 'plan.edit' : 'plan.add') }}</h2>
+      <label>{{ t('plan.name') }}<input name="name" required maxlength="60" [(ngModel)]="draft.name" /></label>
+      <label>{{ t('plan.cover') }}
+        <select name="cover" [(ngModel)]="draft.cover">
+          @for (key of options; track key) { <option [value]="key">{{ t(covers[key].label) }}</option> }
+        </select>
+      </label>
+      <div class="fields">
+        @for (m of durations; track m) {
+          <label>{{ i18n.months(m) }} (VNĐ)<input type="number" [name]="'price' + m" required min="0" max="4294967295" [(ngModel)]="draft.prices[m]" /></label>
+        }
+      </div>
+      <small>{{ t('plan.access') }}</small>
+      @for (g of groups; track g) {
+        <label class="check"><input type="checkbox" [name]="'access-' + g" [ngModel]="draft.access.includes(g)" (ngModelChange)="setAccess(g, $event)" />{{ t(access[g]) }}</label>
+      }
+      <label>{{ t('plan.features') }}<textarea rows="4" name="features" required [(ngModel)]="benefits"></textarea></label>
+      <label class="check"><input type="checkbox" name="visible" [(ngModel)]="draft.visible" />{{ t('admin.showOnSite') }}</label>
+      @if (error) { <span class="error" role="alert">{{ error }}</span> }
+      <footer>
+        <button type="button" (click)="editor.close()">{{ t('admin.cancel') }}</button>
+        <button class="primary">{{ t('admin.save') }}</button>
+      </footer>
+    </form>
+  }
+</dialog>

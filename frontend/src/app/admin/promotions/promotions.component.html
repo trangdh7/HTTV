@@ -1,0 +1,116 @@
+<app-promotion-header [codes]="codes" (changeTab)="tab($event)" (newCode)="createCode()" (newCampaign)="createCampaign()" />
+
+@if (!codes) {
+  @if (featured; as k) {
+    @let c = db.campaign(k.campaign);
+    <article>
+      <button class="edit" [attr.aria-label]="t('promo.editCampaign')" (click)="edit(c)"><app-icon name="edit" [size]="19" /></button>
+      <app-offer-status state="active" /> {{ range(c) }}
+      <h2>{{ tr(c.name) }}</h2>
+      <p>{{ t('promo.discount', { amount: value(c) }) }} {{ t(c.first ? 'promo.intro' : 'promo.for') }} {{ plan(c) }}@if (c.cap) {, {{ t('promo.max').toLowerCase() }} {{ money(c.cap) }}}.</p>
+      <button class="code" (click)="copy(k.code)" [title]="t('promo.copy')">
+        <app-icon name="ticket" />{{ k.code }}<app-icon name="copy" />
+      </button>
+      {{ i18n.number(k.used) }} / {{ i18n.number(k.limit) }} {{ t('promo.usage') }}
+    </article>
+  }
+}
+<div class="filters" [class.compact]="!codes">
+  @if (!codes) { <h3>{{ t('promo.all') }}</h3> }
+  <label>
+    <app-icon name="search" [size]="18" />
+    <input type="search" [(ngModel)]="query" (ngModelChange)="page=1" [placeholder]="t(codes ? 'promo.find' : 'promo.search')" [attr.aria-label]="t(codes ? 'promo.find' : 'promo.search')" />
+  </label>
+  @if (codes) {
+    <select [(ngModel)]="campaign" (ngModelChange)="page=1" [attr.aria-label]="t('promo.all')">
+      <option value="">{{ t('promo.all') }}</option>
+      @for (c of db.campaigns(); track c.id) { <option [value]="c.id">{{ tr(c.name) }}</option> }
+    </select>
+    <select [(ngModel)]="group" (ngModelChange)="page=1" [attr.aria-label]="t('promo.groups')">
+      <option value="">{{ t('promo.groups') }}</option>
+      @for (g of groups; track g) { <option [value]="g">{{ tr('promo.' + g) }}</option> }
+    </select>
+  }
+  <select [(ngModel)]="status" (ngModelChange)="page=1" [attr.aria-label]="t('promo.states')">
+    <option value="">{{ t('promo.states') }}</option>
+    @for (s of codes ? statuses : periods; track s) { <option [value]="s">{{ tr('promo.' + s) }}</option> }
+  </select>
+</div>
+
+<section>
+  <div class="scroll">
+    <table [class.codes]="codes">
+      <thead>
+        <tr>
+          @for (key of codes ? ['code','recipient','value','uses','expiry','status'] : ['name','time','value','method','status']; track key) {
+            <th>{{ tr('promo.' + key) }}</th>
+          }
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (codes) {
+          @for (k of coupons.slice((page-1)*5,page*5); track k.id) {
+            @let c = db.campaign(k.campaign);
+            @let state = db.status(k);
+            <tr>
+              <td><button class="code" [title]="t('promo.copy')" (click)="copy(k.code)">{{ k.code }}<app-icon name="copy" /></button><small>{{ tr(c.name) }}</small></td>
+              <td>{{ tr('promo.' + audience(k)) }} {{ k.recipient }}</td>
+              <td><strong>{{ value(c) }}</strong><small>{{ c.cap ? t('promo.max') + ' ' + money(c.cap) : plan(c) }}</small></td>
+              <td><b>{{ i18n.number(k.used) }} / {{ i18n.number(k.limit) }}</b>
+                <div class="bar"><div [class.full]="state === 'spent' || state === 'expired'" [style.width.%]="100*k.used/k.limit"></div></div>
+              </td>
+              <td>{{ date(c.end) }}</td>
+              <td><app-offer-status [state]="state" /></td>
+              <td>
+                <button [attr.aria-expanded]="menu === k.id" [attr.aria-label]="t('admin.moreOptions') + ' ' + k.code"
+                  (click)="$event.stopPropagation(); menu = menu === k.id ? null : k.id"><app-icon name="more" [size]="20" /></button>
+                @if (menu === k.id) {
+                  <div class="menu">
+                    <button (click)="edit(k)">{{ t('admin.layoutEdit') }}</button>
+                    @if (state !== 'expired' && state !== 'spent') {
+                      <button (click)="pause(k)">{{ t(k.paused ? 'promo.resume' : 'promo.pause') }}</button>
+                    }
+                  </div>
+                }
+              </td>
+            </tr>
+          } @empty { <tr><td colspan="7">{{ t('promo.empty') }}</td></tr> }
+        } @else {
+          @for (c of campaigns; track c.id) {
+            @let state = db.period(c);
+            <tr>
+              <td><div class="title"><app-icon [class]="c.icon" [name]="c.icon" [size]="20" />
+                <div><strong>{{ tr(c.name) }}</strong><small>{{ plan(c) }}</small></div>
+              </div></td>
+              <td>{{ range(c) }}</td>
+              <td><strong>{{ value(c) }}</strong></td>
+              <td>{{ t(c.automatic ? 'promo.auto' : 'promo.manual') }}</td>
+              <td><app-offer-status [state]="state" /></td>
+              <td>
+                <button [attr.aria-expanded]="menu === c.id" [attr.aria-label]="t('admin.moreOptions') + ' ' + tr(c.name)"
+                  (click)="$event.stopPropagation(); menu = menu === c.id ? null : c.id"><app-icon name="more" [size]="20" /></button>
+                @if (menu === c.id) {
+                  <div class="menu">
+                    <button (click)="edit(c)">{{ t('admin.layoutEdit') }}</button>
+                    @if (!c.automatic) { <button (click)="tab(true); campaign=c.id">{{ t('promo.codes') }}</button> }
+                  </div>
+                }
+              </td>
+            </tr>
+          } @empty { <tr><td colspan="6">{{ t('promo.empty') }}</td></tr> }
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (codes) {
+    <footer>
+      {{ t('promo.shown', {n: coupons.length, total: db.coupons().length}) }}
+      <app-admin-pager [page]="page" [pages]="pages" (go)="page=$event" />
+    </footer>
+  }
+</section>
+@if (message()) { <div role="status">{{ message() }}</div> }
+@if (draft) {
+  <app-promotion-editor [item]="draft" (closed)="draft=undefined" (saved)="saved($event)" />
+}

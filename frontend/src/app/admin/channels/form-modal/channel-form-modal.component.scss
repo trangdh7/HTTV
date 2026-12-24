@@ -212,7 +212,7 @@ option {
     }
 
     &:checked {
-      background: var(--admin-accent);
+      background: var(--admin-accent); color: var(--on-accent);
     }
 
     &:checked::after {
@@ -246,7 +246,7 @@ option {
 }
 
 .primary {
-  background: var(--admin-accent);
+  background: var(--admin-accent); color: var(--on-accent);
   border-color: var(--admin-accent);
 }
 

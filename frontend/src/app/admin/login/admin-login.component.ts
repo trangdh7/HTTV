@@ -1,3 +1,4 @@
+import { online, signIn } from '../../remote';
 import { Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -18,6 +19,7 @@ export class AdminLoginComponent {
   private auth = inject(AdminAuthService);
   private router = inject(Router);
 
+  online = online;
   demo = DEMO_ADMIN;
   returnUrl = input<string>();
   failed = signal(false);
@@ -26,11 +28,18 @@ export class AdminLoginComponent {
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
-  submit() {
+  async submit() {
     this.form.markAllAsTouched();
     this.failed.set(false);
     if (this.form.invalid) return;
     const { email, password } = this.form.getRawValue();
+    if (online) {
+      try { await signIn({email,password},false,true); }
+      catch { this.failed.set(true); return; }
+      const target = this.returnUrl();
+      location.assign(target?.startsWith('/admin/') ? target : '/admin');
+      return;
+    }
     if (!this.auth.login(email, password)) return this.failed.set(true);
     // Chỉ quay lại trang nằm trong khu vực admin.
     const url = this.returnUrl();

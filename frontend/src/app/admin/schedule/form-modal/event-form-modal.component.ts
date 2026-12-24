@@ -78,12 +78,12 @@ export class EventFormModalComponent {
     }
   }
 
-  save() {
+  async save() {
     if (!this.valid()) return;
     const value = this.form.getRawValue();
     const old = this.event();
     const note = value.note.trim();
-    const saved = this.schedule.save({
+    const saved = await this.schedule.save({
       ...value,
       id: old?.id,
       title: value.title.trim(),

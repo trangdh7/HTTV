@@ -58,5 +58,5 @@
     }
   </div>
 </section>
-<p class="note">{{ t('admin.syncDemo') }}</p>
+@if (!service.online) { <p class="note">{{ t('admin.syncDemo') }}</p> }
 <app-source-editor #editor />

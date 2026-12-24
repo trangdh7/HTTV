@@ -1,12 +1,21 @@
+import { runSync } from './sync';
+import { operations } from './operations';
+import { viewing } from './viewing';
+import { home } from './home';
+import { promotions } from './promotions';
+import { plans } from './plans';
 import { z } from 'zod';
-import { accountBodies } from './auth';
+import { accountBodies, idParam } from './auth';
 import { catalogBodies } from './catalog';
+import { schedule } from './schedule';
+import type { Endpoint } from './features';
 
 type Level = 'public' | 'user' | 'admin';
 const paths: Record<string, Record<string, unknown>> = {};
-function route(method: string, path: string, summary: string, level: Level, body?: z.ZodType, list = false) {
+function route(method: string, path: string, summary: string, level: Level, body?: z.ZodType, list = false, filters: string[] = []) {
   const parameters = [];
-  if (path.includes('{id}')) parameters.push({ name: 'id', in: 'path', required: true, schema: { type: 'integer' } });
+  for (const [,name] of path.matchAll(/\{(\w+)\}/g)) parameters.push({ name, in: 'path', required: true, schema: { type: 'string' } });
+  for (const name of filters) parameters.push({ name, in: 'query', schema: { type: 'string' } });
   if (list) {
     parameters.push({ name: 'all', in: 'query', description: 'Admin xem cả nội dung ẩn', schema: { type: 'boolean' } });
     if (!path.includes('{id}')) {
@@ -42,6 +51,14 @@ for (const [resource, schema] of Object.entries(catalogBodies)) {
   route('delete', path + '/{id}', 'Xoá', 'admin');
 }
 route('post', '/uploads', 'Tải PNG, JPEG, WebP hoặc MP4 lên (tối đa 200 MiB)', 'admin');
+
+export const endpoints: Endpoint[] = [
+  ...schedule, ...plans, ...promotions, ...home, ...viewing, ...operations,
+  {method:'post',path:'/sync/sources/:id/run',level:'admin',summary:'Đồng bộ nguồn đã cấu hình',handle:db=>async(req,res)=>{
+    res.json(await runSync(db,idParam.parse(req.params.id)));
+  }},
+];
+for (const e of endpoints) route(e.method, e.path.replace(/:(\w+)/g, '{$1}'), e.summary, e.level, e.body, false, e.filters);
 
 export const document = {
   openapi: '3.0.3',

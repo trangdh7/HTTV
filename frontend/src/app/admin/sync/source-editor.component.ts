@@ -55,7 +55,7 @@ import { SyncService, SyncSource } from './sync.service';
     input,select,button { min-width:0; padding:10px; background:#121318; border:1px solid #353743; border-radius:8px; }
     footer { display:flex; justify-content:end; gap:12px; }
     button { padding:10px 24px; }
-    button[type=submit] { background:var(--admin-accent); }
+    button[type=submit] { background:var(--admin-accent); color: var(--on-accent); }
     :disabled { opacity:.5; }
   `,
 })
@@ -77,10 +77,10 @@ export class SourceEditorComponent {
     this.dialog().nativeElement.showModal();
   }
 
-  submit(item: SyncSource) {
+  async submit(item: SyncSource) {
     this.duplicate = this.service.state().sources.some(s =>
       s.id !== item.id && s.address.toLowerCase() === item.address.toLowerCase());
-    if (!this.duplicate && this.service.upsert({ ...item, name: item.name.trim() })) {
+    if (!this.duplicate && await this.service.upsert({ ...item, name: item.name.trim() })) {
       this.dialog().nativeElement.close();
     }
   }

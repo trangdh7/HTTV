@@ -27,7 +27,7 @@ dialog {
   width: 34px;
   height: 34px;
   border-radius: 6px;
-  background: #f2355333;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
   color: var(--admin-accent);
 }
 

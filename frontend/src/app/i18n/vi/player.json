@@ -5,5 +5,7 @@
   "save": "Thêm vào danh sách xem",
   "others": "Chương trình khác",
   "start": "Phát",
-  "missing": "Không còn file video này trên trình duyệt."
+  "missing": "Không còn file video này trên trình duyệt.",
+  "locked": "Gói của bạn chưa có nội dung {content}.",
+  "upgrade": "Xem gói cước"
 }

@@ -7,7 +7,8 @@ import { catalog } from './catalog';
 import { errors, query, Query } from './database';
 import { uploads } from './uploads';
 import swagger from 'swagger-ui-express';
-import { document } from './docs';
+import { document, endpoints } from './docs';
+import { features } from './features';
 
 export function createApp(store = createStore(), db: Query = query) {
   const app = express();
@@ -17,6 +18,7 @@ export function createApp(store = createStore(), db: Query = query) {
   app.use('/api/docs', swagger.serve, swagger.setup(document));
   app.use('/api', showRoutes(store));
   app.use('/api', accounts(db), catalog(db), uploads(db));
+  app.use('/api', features(db, endpoints));
   app.use(errors);
   return app;
 }

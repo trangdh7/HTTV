@@ -1,3 +1,4 @@
+import { online, remote, signOut } from '../remote';
 import { Injectable, effect, signal } from '@angular/core';
 
 export interface Subscription {
@@ -24,10 +25,10 @@ const SAMPLE_USER: User = { name: 'Khách hàng K+', email: 'khachhang@example.c
 // Tài khoản giả lập, lưu trên trình duyệt. Chưa có đăng nhập thật.
 @Injectable({ providedIn: 'root' })
 export class AccountService {
-  private state = signal<Account>(this.load());
+  private state = signal<Account>(online ? { loggedIn:!!remote.user, user:remote.user ?? SAMPLE_USER, subscription:remote.subscription } : this.load());
 
   constructor() {
-    effect(() => localStorage.setItem(KEY, JSON.stringify(this.state())));
+    if (!online) effect(() => localStorage.setItem(KEY, JSON.stringify(this.state())));
   }
 
   loggedIn = () => this.state().loggedIn;
@@ -48,6 +49,7 @@ export class AccountService {
   }
 
   logout() {
+    if (online) return void signOut();
     this.state.update((s) => ({ ...s, loggedIn: false }));
   }
 

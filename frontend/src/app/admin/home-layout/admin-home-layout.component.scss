@@ -15,7 +15,7 @@ button { font-weight:650; justify-content:center; }
 button:hover { background:#ffffff12; }
 header button { min-width:164px; gap:20px; }
 :host > header button { height:42px; min-width:132px; }
-:host > header .primary { background:var(--admin-accent); color:white; min-width:155px; border:none; }
+:host > header .primary { background:var(--admin-accent); color: var(--on-accent); min-width:155px; border:none; }
 section {
   background:var(--admin-panel); border:1px solid #292c35; border-radius:16px;
   padding:16px 23px 18px; margin-bottom:18px;
@@ -39,7 +39,7 @@ input {
   appearance:none; width:36px; height:20px; margin:0; padding:3px; border-radius:12px; cursor:pointer;
   background:#555965;
   &::before { content:''; display:block; width:14px; height:14px; border-radius:50%; background:white; }
-  &:checked { background:var(--admin-accent); }
+  &:checked { background:var(--admin-accent); color: var(--on-accent); }
   &:checked::before { transform:translateX(16px); }
 }
 .rows { padding-bottom:6px; }

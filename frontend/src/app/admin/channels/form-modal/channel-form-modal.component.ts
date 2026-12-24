@@ -113,10 +113,10 @@ export class ChannelFormModalComponent {
     this.checking.set(false);
   }
 
-  save() {
+  async save() {
     if (!this.valid()) return;
     const { name, category, source, visible } = this.form.getRawValue();
-    const saved = this.channels.save({
+    const saved = await this.channels.save({
       id: this.channel()?.id,
       name: name.trim(),
       color: this.color(),

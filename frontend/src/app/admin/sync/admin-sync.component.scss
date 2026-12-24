@@ -26,8 +26,8 @@ section { background: var(--admin-panel); border: 1px solid #292c35; border-radi
   width: 48px;
   height: 48px;
   border-radius: 10px;
-  color: #ff4562;
-  background: #f235532b;
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 17%, transparent);
   display: grid;
   place-items: center;
 }
@@ -65,7 +65,7 @@ label { gap: 20px; }
   > app-icon { color: #34dbac; margin-left: 2px; }
   > .warning { color: #ffbc51; }
   strong { color: #e2e4ea; padding-right: 12px; overflow-wrap: anywhere; }
-  button { gap: 8px; background: none; border: 0; color: #ff425e; font-weight: 650; padding-right: 0; }
+  button { gap: 8px; background: none; border: 0; color: var(--accent-text); font-weight: 650; padding-right: 0; }
 }
 .note { font-size: 13px; }
 @media (max-width: 1120px) {

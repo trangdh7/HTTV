@@ -27,7 +27,7 @@ import { ProgramGridComponent } from '../shared/program-grid.component';
       min-height: 250px; display: flex; flex-direction: column; justify-content: center; align-items: center;
       padding: 1rem; background: #181818; text-align: center; color: #ccc;
     }
-    .empty a { background: #e8374f; color: #fff; text-decoration: none; font-weight: 700; border-radius: 4px; padding: .7rem 1.1rem; }
+    .empty a { background: var(--accent); color: var(--on-accent); text-decoration: none; font-weight: 700; border-radius: 4px; padding: .7rem 1.1rem; }
   `,
 })
 export class WatchlistComponent {

@@ -13,5 +13,5 @@
     @if (failed()) { <small role="alert">{{ t('admin.wrong') }}</small> }
     <button type="submit">{{ t('auth.login') }}</button>
   </form>
-  <p class="note">{{ t('admin.demo', demo) }}</p>
+  @if (!online) { <p class="note">{{ t('admin.demo', demo) }}</p> }
 </div>

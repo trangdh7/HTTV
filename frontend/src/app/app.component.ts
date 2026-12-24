@@ -1,3 +1,4 @@
+import { online, remote } from './remote';
 import { Location } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -19,6 +20,14 @@ export class AppComponent {
   private router = inject(Router);
   // Tạo sớm để theo dõi đường dẫn ngay từ lần điều hướng đầu tiên.
   private i18n = inject(I18nService);
+
+  constructor() {
+    if (online && remote.admin) {
+      this.router.events.subscribe(e=>{
+        if (e instanceof NavigationEnd && !isAdminUrl(e.urlAfterRedirects)) location.reload();
+      });
+    }
+  }
 
   private location = inject(Location);
 

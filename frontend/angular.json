@@ -37,6 +37,9 @@
             "scripts": []
           },
           "configurations": {
+            "api": {
+              "define": { "API_MODE": "true" }
+            },
             "production": {
               "budgets": [
                 {
@@ -63,6 +66,9 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
+            "api": {
+              "buildTarget": "tv-show-frontend:build:development,api"
+            },
             "production": {
               "buildTarget": "tv-show-frontend:build:production"
             },

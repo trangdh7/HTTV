@@ -1,3 +1,4 @@
+import { online, api, commit, categoryId, category } from '../../remote';
 import { Injectable, computed, signal } from '@angular/core';
 import type { Key } from '../../i18n/types';
 
@@ -56,7 +57,32 @@ function load(): SyncState {
 // Local simulation only. No external requests or changes to the library.
 @Injectable()
 export class SyncService {
-  private data = signal(load());
+  online = online;
+  private data = signal<SyncState>(online ? {enabled:false,minutes:30,last:0,next:0,sources:[],logs:[]} : load());
+
+  constructor() {
+    if (online) void commit(()=>this.refresh());
+  }
+
+  private async refresh() {
+    const [config,sources,logs] = await Promise.all([
+      api<{enabled:boolean;minutes:number;lastRunAt:string;nextRunAt:string}>('sync/settings'),
+      api<(SyncSource & {categoryId:number;lastRunAt:string})[]>('sync/sources'),
+      api<(Entry & {sourceId:number;createdAt:string})[]>('sync/logs'),
+    ]);
+    this.data.set({
+      enabled:config.enabled,minutes:Number(config.minutes),last:Date.parse(config.lastRunAt),next:Date.parse(config.nextRunAt),
+      sources:sources.map(s=>({...s,id:Number(s.id),category:category(s.categoryId),last:Date.parse(s.lastRunAt)})),
+      logs:logs.map(l=>({...l,id:Number(l.sourceId),time:Date.parse(l.createdAt)})),
+    });
+  }
+
+  private send(path:string,method:string,body?:unknown) {
+    return commit(async()=>{
+      await api('sync/'+path,method,body);
+      await this.refresh();
+    });
+  }
   state = this.data.asReadonly();
   failed = signal(false);
   hasConnected = computed(() => this.state().sources.some(s => s.address));
@@ -75,10 +101,15 @@ export class SyncService {
   }
 
   schedule(enabled: boolean, minutes: number) {
+    if (online) return void this.send('settings','PUT',{enabled,minutes});
     this.save({ enabled, minutes, next: Date.now() + minutes * minute });
   }
 
   upsert(source: SyncSource) {
+    if (online) {
+      const {name,address,type,automatic,id}=source;
+      return this.send(id?'sources/'+id:'sources',id?'PUT':'POST',{name,address,type,automatic,categoryId:categoryId(source.category)});
+    }
     const sources = [...this.state().sources];
     const index = sources.findIndex(s => s.id === source.id);
     if (index < 0) {
@@ -91,15 +122,21 @@ export class SyncService {
   }
 
   remove(id: number) {
+    if (online) return void this.send('sources/'+id,'DELETE');
     this.save({ sources: this.state().sources.filter(s => s.id !== id) });
   }
 
   tick() {
+    if (online) return;
     if (this.state().enabled && Date.now() >= this.state().next) this.run('auto');
   }
 
   run(target: number | 'all' | 'auto') {
     const state = this.state();
+    if (online) {
+      for (const s of state.sources.filter(s=>target==='all'||target===s.id)) void this.send('sources/'+s.id+'/run','POST');
+      return;
+    }
     const now = Date.now();
     const entries: Entry[] = [];
     const sources = state.sources.map(s => {

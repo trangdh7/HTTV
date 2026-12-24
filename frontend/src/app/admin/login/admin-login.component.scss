@@ -56,8 +56,8 @@ input {
 
   &:focus {
     outline: 0;
-    border-color: #e8374f;
-    box-shadow: 0 0 0 3px #e8374f40;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
   }
 }
 
@@ -66,8 +66,8 @@ small {
 }
 
 button {
-  background: #e8374f;
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
   border: 0;
   border-radius: 8px;
   font-weight: 700;
@@ -76,7 +76,7 @@ button {
   transition: background .15s;
 
   &:hover {
-    background: #cf2a41;
+    background: var(--accent-hover);
   }
 
   &:focus-visible {

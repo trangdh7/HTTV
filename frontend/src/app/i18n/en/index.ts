@@ -1,3 +1,4 @@
+import promo from './promo.json';
 import adminText from './admin.json';
 import accountText from './account.json';
 import authText from './auth.json';
@@ -24,6 +25,7 @@ import type { Messages } from '../types';
 export const messages: Messages = {
   account: accountText,
   admin: adminText,
+  promo,
   auth: authText,
   carousel: carouselText,
   channels: channelsText,

@@ -38,16 +38,16 @@ export interface MatchDay {
     button { background: none; border: 0; color: inherit; }
     .tabs { display: flex; gap: 20px; overflow-x: auto; border-bottom: 1px solid #333; }
     .tabs button { padding: .9rem .15rem; color: #aaa; font-weight: 600; white-space: nowrap; border-bottom: 2px solid transparent; }
-    .tabs .active { color: #e8374f; border-color: #e8374f; }
+    .tabs .active { color: var(--accent); border-color: var(--accent); }
     ul { list-style: none; margin: 0; padding: 0; }
     li {
       display: grid; grid-template-columns: 183px 1fr 290px auto auto; align-items: center; gap: 0 12px;
       min-height: 54px; padding: 0 10px; border-bottom: 1px solid #252525;
     }
-    time { color: #ff5468; font-size: .8rem; font-weight: 700; }
+    time { color: var(--accent-text); font-size: .8rem; font-weight: 700; }
     .channel { font-size: .75rem; font-weight: 900; }
     .add { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid #777; border-radius: 50%; }
-    .add.added { background: #e8374f; border-color: #e8374f; }
+    .add.added { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
     @media (max-width: 800px) {
       li { grid-template-columns: 48px 1fr auto auto; padding-block: 8px; }
       time { grid-row: span 2; }

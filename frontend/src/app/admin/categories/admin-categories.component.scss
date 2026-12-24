@@ -80,7 +80,7 @@ dialog {
   input, select { background: var(--admin-bg); border: 1px solid #414550; border-radius: 6px; padding: 10px; }
   input:focus { outline: auto; }
   div { display: flex; justify-content: end; gap: 10px; margin-top: 10px; }
-  button[type=submit] { background: var(--admin-accent); }
+  button[type=submit] { background: var(--admin-accent); color: var(--on-accent); }
   :disabled { opacity: .6; }
 }
 @media(max-width: 1100px) {

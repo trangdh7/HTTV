@@ -28,11 +28,17 @@ export class AdminSidebarComponent {
       title: 'admin.manage',
       items: [
         { label: 'admin.dashboard', icon: 'dashboard', path: '/admin' },
-        { label: 'admin.quickAdd', icon: 'plus', path: '/admin/quick-add' },
         { label: 'admin.channels', icon: 'tv', path: '/admin/channels' },
         { label: 'admin.library', icon: 'video', path: '/admin/library' },
         { label: 'admin.schedule', icon: 'calendar', path: '/admin/schedule' },
         { label: 'admin.categories', icon: 'layers', path: '/admin/categories' },
+      ],
+    },
+    {
+      title: 'plan.section',
+      items: [
+        { label: 'plan.title', icon: 'box', path: '/admin/plans' },
+        { label: 'plan.promo', icon: 'ticket', path: '/admin/promotions' },
       ],
     },
     {

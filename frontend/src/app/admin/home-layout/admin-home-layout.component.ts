@@ -52,7 +52,7 @@ export class AdminHomeLayoutComponent {
     this.feedback = '';
   }
 
-  save() {
-    this.feedback = this.t(this.service.save(this.draft) ? 'admin.layoutSaved' : 'admin.saveFailed');
+  async save() {
+    this.feedback = this.t(await this.service.save(this.draft) ? 'admin.layoutSaved' : 'admin.saveFailed');
   }
 }

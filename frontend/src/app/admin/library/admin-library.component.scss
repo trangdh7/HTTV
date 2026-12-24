@@ -35,7 +35,7 @@
     color: #fff;
 
     span {
-      background: #f2355333;
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
       color: var(--admin-accent);
     }
   }
@@ -83,7 +83,7 @@ article {
   text-transform: uppercase;
 
   &.live {
-    background: var(--admin-accent);
+    background: var(--admin-accent); color: var(--on-accent);
   }
 }
 

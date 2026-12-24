@@ -53,7 +53,7 @@ const PROGRAMS: (Program & { date?: string; time?: string })[] = [
       display: flex; align-items: center; gap: 16px; max-width: 750px; margin-bottom: 35px; padding: 0 18px;
       background: #222; border: 1px solid #444; border-radius: 4px;
     }
-    .box:focus-within { border-color: #e8374f; }
+    .box:focus-within { border-color: var(--accent); }
     input { flex: 1; min-width: 0; height: 52px; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
     .empty { color: #aaa; }
   `,

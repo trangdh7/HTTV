@@ -86,11 +86,17 @@ CREATE TABLE dbo.password_resets (
 
 CREATE TABLE dbo.plans (
   id            NVARCHAR(30)  PRIMARY KEY,
-  name_key      NVARCHAR(100) NOT NULL,
+  name          NVARCHAR(100) NULL, -- tên admin tự đặt
+  name_key      NVARCHAR(100) NULL, -- khoá dịch của gói có sẵn
   monthly_price BIGINT NOT NULL CHECK (monthly_price BETWEEN 0 AND 4294967295), -- VND một tháng, chưa giảm
-  max_devices   TINYINT NOT NULL DEFAULT 1 CHECK (max_devices > 0),
+  quarter_price BIGINT NOT NULL CHECK (quarter_price BETWEEN 0 AND 4294967295),
+  annual_price BIGINT NOT NULL CHECK (annual_price BETWEEN 0 AND 4294967295),
+  cover NVARCHAR(20) NOT NULL CHECK (cover IN ('sport','entertainment','complete')),
+  access_json NVARCHAR(200) NOT NULL CHECK (ISJSON(access_json)=1),
+  max_devices TINYINT NOT NULL DEFAULT 1 CHECK (max_devices > 0),
   is_active     BIT NOT NULL DEFAULT 1,
-  sort_order    INT NOT NULL DEFAULT 0
+  sort_order    INT NOT NULL DEFAULT 0,
+  CONSTRAINT ck_plans_name CHECK (name IS NOT NULL OR name_key IS NOT NULL)
 );
 
 CREATE TABLE dbo.plan_features (
@@ -107,6 +113,34 @@ CREATE TABLE dbo.plan_durations (
   CONSTRAINT ck_durations_discount CHECK (discount_percent <= 100)
 );
 
+-- Ngày bắt đầu và kết thúc theo lịch Việt Nam, bao gồm cả hai ngày.
+CREATE TABLE dbo.campaigns (
+  id BIGINT IDENTITY PRIMARY KEY,
+  name NVARCHAR(100) NOT NULL,
+  plan_id NVARCHAR(30) NULL REFERENCES dbo.plans(id),
+  starts_on DATE NOT NULL,
+  ends_on DATE NOT NULL,
+  is_percent BIT NOT NULL,
+  amount BIGINT NOT NULL CHECK (amount > 0),
+  cap BIGINT NOT NULL DEFAULT 0 CHECK (cap >= 0),
+  first_only BIT NOT NULL DEFAULT 0,
+  automatic BIT NOT NULL DEFAULT 0,
+  icon NVARCHAR(16) NOT NULL DEFAULT 'gift',
+  CHECK (ends_on >= starts_on),
+  CHECK (is_percent=0 OR amount<=100)
+);
+
+CREATE TABLE dbo.discount_codes (
+  id BIGINT IDENTITY PRIMARY KEY,
+  campaign_id BIGINT NOT NULL REFERENCES dbo.campaigns(id),
+  code NVARCHAR(24) NOT NULL UNIQUE,
+  recipient NVARCHAR(190) NULL,
+  max_uses INT NULL CHECK (max_uses > 0),
+  per_user INT NOT NULL DEFAULT 1 CHECK (per_user > 0),
+  is_active BIT NOT NULL DEFAULT 1,
+  CHECK (max_uses IS NULL OR per_user<=max_uses)
+);
+
 -- Giá được chép lại lúc mua để đổi bảng giá không làm sai đơn cũ.
 CREATE TABLE dbo.subscriptions (
   id               BIGINT IDENTITY(1,1) PRIMARY KEY,
@@ -115,12 +149,16 @@ CREATE TABLE dbo.subscriptions (
   months           TINYINT NOT NULL,
   monthly_price    BIGINT NOT NULL CHECK (monthly_price BETWEEN 0 AND 4294967295), -- Giá một tháng sau giảm
   discount_percent TINYINT NOT NULL DEFAULT 0,
+  campaign_id BIGINT NULL REFERENCES dbo.campaigns(id),
+  original_amount BIGINT NOT NULL CHECK (original_amount >= 0),
+  discount_code_id BIGINT NULL,
   total_amount     BIGINT NOT NULL CHECK (total_amount BETWEEN 0 AND 4294967295),
   status           NVARCHAR(20) NOT NULL DEFAULT N'pending' CHECK (status IN (N'pending',N'active',N'cancelled',N'expired')),
   starts_at        DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),
   expires_at       DATETIME2(3) NOT NULL,
   created_at       DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),
   CONSTRAINT fk_subscriptions_user FOREIGN KEY (user_id) REFERENCES dbo.users (id),
+  CONSTRAINT fk_subscriptions_code FOREIGN KEY (discount_code_id) REFERENCES dbo.discount_codes (id),
   CONSTRAINT fk_subscriptions_plan FOREIGN KEY (plan_id) REFERENCES dbo.plans (id),
   CONSTRAINT ck_subscriptions_time CHECK (expires_at > starts_at)
 );
@@ -501,23 +539,17 @@ END;');
 -- với role = 'admin'.
 -- =====================================================================
 
-INSERT INTO dbo.plans (id, name_key, monthly_price, max_devices, sort_order) VALUES
-  (N'co-ban',   N'plan.basic',  79000, 1, 1),
-  (N'the-thao', N'plan.sport', 159000, 2, 2),
-  (N'tron-goi', N'plan.full',  219000, 3, 3);
+INSERT INTO dbo.plans (id,name_key,monthly_price,quarter_price,annual_price,cover,access_json,max_devices,sort_order) VALUES
+  ('the-thao','plan.sport',100000,270000,960000,'sport','["sports"]',1,1),
+  ('giai-tri','plan.entertainment',60000,165000,600000,'entertainment','["movies","kids","hbo"]',1,2),
+  ('tron-goi','plan.complete',140000,375000,1350000,'complete','["sports","movies","kids","hbo"]',2,3);
 
-INSERT INTO dbo.plan_features (plan_id, feature_key, sort_order) VALUES
-  (N'co-ban',   N'feature.local',    1),
-  (N'co-ban',   N'feature.movies',   2),
-  (N'co-ban',   N'feature.device1',  3),
-  (N'the-thao', N'feature.allBasic', 1),
-  (N'the-thao', N'feature.sports',   2),
-  (N'the-thao', N'feature.device2',  3),
-  (N'tron-goi', N'feature.allSport', 1),
-  (N'tron-goi', N'HBO GO',           2),
-  (N'tron-goi', N'feature.device3',  3);
+INSERT INTO dbo.plan_features (plan_id,feature_key,sort_order) VALUES
+  ('the-thao','plan.sportChannels',1), ('the-thao','plan.replay',2), ('the-thao','plan.one',3),
+  ('giai-tri','plan.movies',1), ('giai-tri','plan.series',2), ('giai-tri','plan.one',3),
+  ('tron-goi','plan.channels',1), ('tron-goi','plan.library',2), ('tron-goi','plan.two',3);
 
-INSERT INTO dbo.plan_durations (months, discount_percent) VALUES (1, 0), (6, 10), (12, 20);
+INSERT INTO dbo.plan_durations (months) VALUES (1),(3),(12);
 
 -- Frontend còn đổi 'content.kids' thành 'admin.kids' cho kênh;
 -- trong CSDL chỉ có một danh mục 'content.kids'.
@@ -622,13 +654,28 @@ INSERT INTO dbo.shows (title, genre, description, year, rating) VALUES
   (N'Bếp Nhà Vui',        N'Ẩm thực',  N'Các gia đình thi nấu món quê.',               2025, 7.6),
   (N'Đường Đua Tri Thức', N'Gameshow', N'Sinh viên so tài kiến thức theo đội.',        2023, 8.8);
 
--- Kênh trả phí: thể thao cho gói the-thao và tron-goi, phim cho cả ba gói.
+-- Kênh theo quyền xem của từng gói.
 INSERT INTO dbo.plan_channels (plan_id, channel_id)
 SELECT p.id, c.id
 FROM dbo.plans AS p
 JOIN dbo.channels AS c ON 1 = 1
 JOIN dbo.categories AS g ON g.id = c.category_id
 WHERE (g.code = N'admin.sports' AND p.id IN (N'the-thao', N'tron-goi'))
-   OR g.code = N'admin.movies';
+   OR (g.code IN ('admin.movies','content.kids') AND p.id IN ('giai-tri','tron-goi'));
 
+INSERT dbo.campaigns(name,plan_id,starts_on,ends_on,is_percent,amount,cap,first_only,automatic,icon) VALUES
+  ('promo.season','the-thao',DATEADD(day,-8,@today),DATEADD(day,8,@today),1,20,50000,1,0,'trophy'),
+  ('promo.gift',NULL,DATEADD(day,-22,@today),DATEADD(day,8,@today),0,30000,0,0,0,'gift'),
+  ('promo.holiday','tron-goi',DATEADD(day,9,@today),DATEADD(day,11,@today),1,15,0,0,1,'flag'),
+  ('promo.film','giai-tri',DATEADD(day,-8,@today),DATEADD(day,-6,@today),0,10000,0,0,0,'video'),
+  (N'Giáng sinh',NULL,'20261220','20261226',1,20,0,0,0,'gift'),
+  (N'Năm mới',NULL,'20261231','20270103',1,30,0,0,0,'gift'),
+  (N'Quốc khánh',NULL,'20270901','20270903',1,29,0,0,0,'flag');
+
+INSERT dbo.discount_codes(campaign_id,code,max_uses,is_active,recipient) VALUES
+  (1,'CHAO20',1000,1,NULL),(1,'BONGDA20',250,0,NULL),(2,'TANG30K',1,1,'TV0028'),
+  (2,'QUA30K',1,1,'TV0016'),(4,'PHIM10',50,1,NULL),
+  (5,'NOEL2026',100,1,NULL),(6,'TET2027',100,1,NULL),(7,'QK29',NULL,1,NULL);
+
+CREATE INDEX ix_subscriptions_code ON dbo.subscriptions(discount_code_id,user_id,status);
 COMMIT;

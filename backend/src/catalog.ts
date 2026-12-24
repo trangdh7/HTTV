@@ -38,12 +38,19 @@ const rules = {
   videos: { public: "status IN ('published','live')", order: 'updated_at DESC,id DESC', extra: ',updated_at AS updatedAt' },
 };
 
+const requiredAccess: Record<string,string> = {
+  'admin.sports':'sports','admin.football':'sports','admin.racing':'sports','admin.martial':'sports','admin.golf':'sports',
+  'admin.movies':'movies','content.movies':'movies','content.series':'movies','content.documentary':'movies',
+  'content.kids':'kids','admin.kids':'kids','content.hbo':'hbo',
+};
+
 export function catalog(db: Query) {
   const router = Router();
   const auth = authentication(db);
   const checkAll: RequestHandler = (req, res, next) => {
-    if (req.query.all !== 'true') return next();
-    return auth(req, res, err => err ? next(err) : admin(req, res, next));
+    const all = req.query.all === 'true';
+    if (!all && !req.headers.authorization) return next();
+    return auth(req, res, err => err || !all ? next(err) : admin(req, res, next));
   };
   for (const table of resources) {
     const spec = rules[table];
@@ -58,7 +65,8 @@ export function catalog(db: Query) {
     router.get([path, path + '/:id'], checkAll, async (req, res) => {
       const params: Record<string, unknown> = {};
       const where = ['1=1'];
-      if (!res.locals.user) {
+      const full = req.query.all === 'true';
+      if (!full) {
         where.push(spec.public);
         if (table !== 'categories') where.push('category_id IN (SELECT id FROM dbo.categories WHERE is_visible=1)');
       }
@@ -75,6 +83,28 @@ export function catalog(db: Query) {
         where.push(`CHARINDEX(@q,${table === 'videos' ? 'title' : 'name'})>0`);
       }
       const rows = await db(`${select} WHERE ${where.join(' AND ')} ORDER BY ${spec.order}`, params);
+      if (!full && table !== 'categories' && rows.length) {
+        const [permissions] = await db(`DECLARE @current TABLE(plan_id nvarchar(30),access_json nvarchar(200));
+          INSERT @current SELECT p.id,p.access_json FROM dbo.subscriptions s JOIN dbo.plans p ON p.id=s.plan_id
+            WHERE s.user_id=@uid AND s.status='active' AND s.starts_at<=SYSUTCDATETIME() AND s.expires_at>SYSUTCDATETIME();
+          SELECT (SELECT id,code FROM dbo.categories WHERE is_visible=1 FOR JSON PATH) AS categories,
+            (SELECT a.value AS [name] FROM @current p CROSS APPLY OPENJSON(p.access_json) a FOR JSON PATH) AS allowed,
+            (SELECT DISTINCT channel_id AS id FROM dbo.plan_channels
+             WHERE channel_id NOT IN (SELECT channel_id FROM dbo.plan_channels WHERE plan_id IN (SELECT plan_id FROM @current))
+             FOR JSON PATH) AS locked`,{uid:res.locals.user?.id ?? null});
+        const access = new Set<string>(JSON.parse(permissions.allowed ?? '[]').map((a:{name:string})=>a.name));
+        const groups = new Map<number,string>(JSON.parse(permissions.categories ?? '[]').map((p:{id:number;code:string})=>[p.id,p.code]));
+        const locked = new Set<number>(JSON.parse(permissions.locked ?? '[]').map((p:{id:number})=>p.id));
+        for (const row of rows) {
+          const category = groups.get(Number(row.categoryId));
+          const group = category && requiredAccess[category];
+          if (!category || (group && !access.has(group)) || (table==='channels' && locked.has(Number(row.id)))) {
+            row[table==='videos' ? 'mediaUrl' : 'streamUrl'] = null;
+            row.requiredAccess = group;
+          }
+        }
+        res.set('Cache-Control','private, no-store');
+      }
       if (params.id && !rows.length) throw missing();
       res.json(params.id ? rows[0] : rows);
     });

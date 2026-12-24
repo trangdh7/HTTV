@@ -1,0 +1,71 @@
+:host { display:block; color:#f5f6fa; font-size:14px; container-type:inline-size; --muted:#a0a7b7; }
+* { box-sizing:border-box; }
+footer, label, .title, button { display:flex; align-items:center; gap:12px; }
+h2,h3 { margin:0; letter-spacing:-.03em; }
+h2 { font-size:30px; }
+button { background:none; color:inherit; border:none; font-weight:650; justify-content:center; border-radius:8px; }
+button:hover { background:#ffffff10; }
+label, select { height:43px; padding:0 14px; border:1px solid #333641; border-radius:9px; }
+section, article { border-radius:15px; overflow:hidden; border:1px solid var(--admin-line); background:var(--admin-panel); }
+article {
+  position:relative; padding:22px 26px 25px; margin:-2px 0 29px; color:#eadbe3; border-color:#49303b;
+  background:linear-gradient(90deg,#261622 6%,#2b1727 37%,#361e2d88 65%,#080b1177),
+    url('/promo-football.png') right 35% / 63% auto no-repeat,#261622;
+  h2 { margin-top:16px; color:white; }
+  p { margin:10px 0 22px; font-size:15px; }
+  .code { border:1px solid #994553; color:white; background:#472433ab; min-height:38px; margin-right:16px; }
+  app-icon { color:#ff8094; }
+}
+.edit { position:absolute; right:20px; top:19px; background:#0b0e15db; app-icon {color:white;} }
+.filters { display:grid; grid-template-columns:1.8fr 1.2fr 1fr 1fr; align-items:center; gap:14px; margin-bottom:22px; }
+.compact { grid-template-columns:1fr 35% 20%; margin-bottom:25px; }
+h3 { font-size:19px; }
+select, input { width:100%; min-width:0; background:#111218; color:inherit; }
+label { min-width:0; color:var(--muted); }
+label:focus-within { border-color:var(--admin-accent); }
+input { border:none; background:none; outline:none; color:white; }
+input::placeholder { color:#8e96a8; }
+.scroll { overflow:auto; }
+table { border-collapse:collapse; width:100%; text-align:left; min-width:820px; color:#dce0e9; }
+.codes { min-width:950px; }
+th { height:50px; background:#20222b; color:var(--muted); font-size:13px; }
+td, th { padding:0 10px; }
+td:first-child, th:first-child { padding-left:24px; }
+th:first-child { width:31%; }
+.codes th:first-child { width:23%; }
+.codes th:nth-child(2) { width:19%; }
+.codes th:nth-child(4) { width:15%; }
+td { height:72px; border-top:1px solid var(--admin-line); max-width:220px; overflow-wrap:anywhere; }
+.codes td { height:94px; }
+td:last-child { width:60px; position:relative; color:var(--muted); padding-right:17px; }
+strong { color:#fafbff; font-size:14.5px; }
+small { display:block; margin-top:5px; color:var(--muted); font-size:12.5px; }
+.title { gap:15px; app-icon { padding:9px; border-radius:9px; background:color-mix(in srgb,currentColor 14%,transparent); } }
+.trophy { color:#ff5973; }
+.gift { color:#c89bff; }
+.flag { color:#ffca69; }
+.video { color:#77b6ff; }
+article app-offer-status { margin-right:15px; }
+.code { display:inline-flex; justify-content:space-between; min-width:130px; max-width:100%; padding:5px 11px;
+  background:#282a33; color:white; border-radius:6px; letter-spacing:.02em; app-icon {color:#9399ab;} }
+.bar { background:#353944; max-width:124px; height:5px; border-radius:5px; margin-top:12px; overflow:hidden;
+  div { background:#4bd9ae; height:100%; } .full { background:#878d9b; } }
+footer { border-top:1px solid var(--admin-line); padding:18px 24px; justify-content:space-between; color:var(--muted); font-size:13px; }
+.menu, [role=status] { z-index:2; background:#252932; border-radius:9px; padding:6px; color:white; box-shadow:0 5px 24px #0006; }
+.menu { position:absolute; right:56px; top:50%; transform:translateY(-50%); width:165px; button { width:100%; padding:5px; } }
+[role=status] { position:fixed; bottom:24px; right:24px; padding:14px; }
+@container (max-width:840px) {
+  .filters { grid-template-columns:1fr 1fr; }
+  h3 { grid-column:1/-1; }
+  article { background-size:cover,cover; }
+  article p { max-width:70%; }
+}
+@container (max-width:520px) {
+  .filters { grid-template-columns:1fr; }
+  article { padding:16px; background-position:center; background-color:#452b3b; background-blend-mode:normal,multiply; }
+  h2 { font-size:23px; }
+  article app-offer-status { display:flex; width:fit-content; margin-bottom:6px; }
+  article .code { display:flex; margin:0 0 10px; max-width:100%; overflow-wrap:anywhere; }
+  .edit { right:8px; top:8px; }
+  footer { flex-wrap:wrap; }
+}

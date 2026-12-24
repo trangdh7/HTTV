@@ -1,7 +1,11 @@
 <dialog #dialog aria-labelledby="player-title" (close)="player.close()" (click)="$event.target === dialog && player.close()">
   @if (player.current(); as p) {
     <div class="screen">
-      @if (videoUrl()) {
+      @if (locked(); as need) {
+        <div class="poster" [style.background]="background(p)"></div>
+        <small role="alert">{{ t('player.locked', { content: t(access[need]) }) }}</small>
+        <a class="pick" [routerLink]="i18n.link('packages')" (click)="player.close()">{{ t('player.upgrade') }}</a>
+      } @else if (videoUrl()) {
         <video [src]="videoUrl()" controls autoplay></video>
       } @else if (waiting()) {
         <div class="poster full" [style.background]="background(p)"></div>
@@ -11,7 +15,7 @@
       } @else if (youtube()) {
         <iframe [src]="youtube()" [title]="tr(p.title)" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
       } @else if (source()) {
-        <video [src]="source()" controls autoplay></video>
+        <video #stream (loadedmetadata)="player.resume(stream)" (pause)="player.progress(stream)" [src]="source()" controls autoplay></video>
       } @else if (local()) {
         @if (source() === null) { <small role="alert">{{ t('player.missing') }}</small> }
       } @else {

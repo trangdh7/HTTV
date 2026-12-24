@@ -1,0 +1,96 @@
+<dialog #dialog aria-labelledby="drawer-title" (cancel)="closed.emit()" (click)="$event.target === dialog ? closed.emit() : null">
+  <form ngNativeValidate (ngSubmit)="submit()">
+    <header>
+      <h2 id="drawer-title">{{ t(coupon ? (coupon.id ? 'promo.editCode' : 'promo.create') : (campaign?.id ? 'promo.editCampaign' : 'promo.new')) }}</h2>
+      <button type="button" class="plain" [attr.aria-label]="t('promo.close')" (click)="closed.emit()"><app-icon name="close" [size]="21" /></button>
+    </header>
+    <main>
+      @if (coupon; as k) {
+        @let offer = db.campaign(k.campaign);
+        <label>{{ t('promo.campaigns') }}
+          <span class="field"><app-icon name="gift" [size]="18" />
+            <select name="campaign" [(ngModel)]="k.campaign" [disabled]="k.used > 0">
+              @for (c of db.campaigns(); track c.id) {
+                @if (!c.automatic && (db.period(c) !== 'ended' || c.id === k.campaign)) { <option [value]="c.id">{{ tr(c.name) }}</option> }
+              }
+            </select>
+          </span>
+        </label>
+        <div class="summary">
+          <b>{{ t('promo.discount', {amount: discount(offer)}) }} · {{ plan(offer) }}</b>
+          <small>{{ t('promo.from', {period: date(offer.start) + ' – ' + date(offer.end)}) }}</small>
+        </div>
+        <label for="discount-code">{{ t('promo.code') }}</label>
+        <div class="row">
+          <span class="field">
+            <app-icon name="ticket" [size]="18" />
+            <input id="discount-code" required name="code" maxlength="24" [ngModel]="k.code" (ngModelChange)="k.code=$event.toUpperCase(); error=''" />
+            @if (db.validCode(k.code,k.id)) { <app-icon class="ok" name="check-circle" [size]="18" /> }
+          </span>
+          <button type="button" (click)="generate(k)"><app-icon name="shuffle" />{{ t('promo.random') }}</button>
+        </div>
+        <small>{{ t('promo.hint') }}</small>
+        <b>{{ t('promo.audience') }}</b>
+        <div class="segment">
+          <button type="button" [attr.aria-pressed]="!specific" (click)="specific=false">{{ t('promo.eligible') }}</button>
+          <button type="button" [attr.aria-pressed]="specific" (click)="specific=true">{{ t('promo.specific') }}</button>
+        </div>
+        @if (specific) {
+          <label>{{ t('promo.account') }}
+            <span class="field">
+              <app-icon name="user" [size]="18" />
+              <input type="search" name="recipient" [placeholder]="t('promo.email')" maxlength="190" required [(ngModel)]="k.recipient" />
+            </span>
+          </label>
+        }
+        <div class="row">
+          <label>{{ t('promo.limit') }}<input name="limit" type="number" required [min]="k.used || 1" max="99999999" [(ngModel)]="k.limit" /></label>
+          <label>{{ t('promo.perUser') }}<input name="perUser" type="number" required min="1" [max]="k.limit" [(ngModel)]="k.perUser" /></label>
+        </div>
+        <div class="note">
+          <b><app-icon name="ticket" [size]="20" />{{ specific && k.recipient ? t('promo.private', {name:k.recipient}) : t(offer.first ? 'promo.first' : 'promo.eligible') }}</b>
+          <small>{{ t('promo.note') }}</small>
+        </div>
+      }
+      @if (campaign; as c) {
+        <label>{{ t('promo.name') }}<input required name="name" maxlength="90" [(ngModel)]="c.name" /></label>
+        <div class="row">
+          <label>{{ t('promo.start') }}<input required type="date" name="start" [(ngModel)]="c.start" /></label>
+          <label>{{ t('promo.end') }}<input required type="date" name="end" [min]="c.start" [(ngModel)]="c.end" /></label>
+        </div>
+        <label>{{ t('plan.title') }}
+          <select name="plan" [(ngModel)]="c.plan">
+            <option value="">{{ t('promo.plans') }}</option>
+            @for (p of plans.items(); track p.id) { <option [value]="p.id">{{ tr(p.name) }}</option> }
+          </select>
+        </label>
+        <div class="row">
+          <label>{{ t('promo.type') }}
+            <select name="percent" [(ngModel)]="c.percent"><option [ngValue]="true">%</option><option [ngValue]="false">VNĐ</option></select>
+          </label>
+          <label>{{ t('promo.value') }}<input name="amount" required type="number" min="1" [max]="c.percent ? 100 : 999999999" [(ngModel)]="c.amount" /></label>
+        </div>
+        @if (c.percent) { <label>{{ t('promo.cap') }}<input name="cap" required type="number" min="0" max="999999999" [(ngModel)]="c.cap" /></label> }
+        <label>{{ t('promo.method') }}
+          <select name="automatic" [disabled]="hasCodes" [(ngModel)]="c.automatic">
+            <option [ngValue]="false">{{ t('promo.manual') }}</option><option [ngValue]="true">{{ t('promo.auto') }}</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" name="first" [(ngModel)]="c.first" />{{ t('promo.first') }}</label>
+        <b>{{ t('promo.icon') }}</b>
+        <div class="row">
+          @for (icon of icons; track icon) {
+            <button type="button" [attr.aria-label]="icon" [attr.aria-pressed]="c.icon === icon" (click)="c.icon=icon"><app-icon [name]="icon" [size]="20" /></button>
+          }
+        </div>
+      }
+      @if (error) { <p role="alert" class="error">{{ error }}</p> }
+    </main>
+    <footer>
+      <button type="button" (click)="closed.emit()">{{ t('admin.cancel') }}</button>
+      <button class="primary">
+        @if (coupon && !coupon.id) { <app-icon name="copy" [size]="18" />{{ t('promo.saveCopy') }} } @else { {{ t('admin.save') }} }
+      </button>
+    </footer>
+  </form>
+</dialog>

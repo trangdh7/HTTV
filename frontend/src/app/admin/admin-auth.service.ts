@@ -1,3 +1,4 @@
+import { online, remote, signOut } from '../remote';
 import { Injectable, signal } from '@angular/core';
 
 const KEY = 'demo-admin';
@@ -9,7 +10,7 @@ export const DEMO_ADMIN = { email: 'admin@example.com', password: 'admin123' };
 // nên KHÔNG bảo mật: khi có backend thật thì xác thực và phân quyền phải làm ở server.
 @Injectable({ providedIn: 'root' })
 export class AdminAuthService {
-  private email = signal(sessionStorage.getItem(KEY));
+  private email = signal(online ? (remote.admin ? remote.user!.email : null) : sessionStorage.getItem(KEY));
 
   loggedIn = () => this.email() !== null;
   user = () => this.email();
@@ -22,6 +23,7 @@ export class AdminAuthService {
   }
 
   logout() {
+    if (online) return void signOut();
     sessionStorage.removeItem(KEY);
     this.email.set(null);
   }

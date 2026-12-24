@@ -1,27 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
-import { readFileSync, unlinkSync } from 'node:fs';
+import { testDatabase } from './test-database';
+import { unlinkSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { AddressInfo } from 'node:net';
-import { connect, execute, Query } from '../src/database';
+import { runSync } from '../src/sync';
 import { createApp } from '../src/app';
 
-test('SQL Server | auth, users, catalog, uploads', async t => {
-  process.env.JWT_SECRET = randomBytes(32).toString('hex');
-  const pool = await connect('tempdb');
-  const tx = pool.transaction();
-  await tx.begin();
-  t.after(async () => { await tx.rollback().catch(() => {}); await pool.close(); });
-  const schema = 'tvtest_' + randomBytes(8).toString('hex');
-  await tx.request().batch('CREATE SCHEMA ' + schema);
-  const script = readFileSync('db/schema.sql', 'utf8').split('BEGIN TRANSACTION;')[1].split('COMMIT;')[0];
-  const scope = (sql: string) => sql.replaceAll('dbo.', schema + '.');
-  await tx.request().batch(scope(script));
-  const db: Query = async (sql, params) => {
-    try { return await execute(tx.request(), scope(sql), params); }
-    catch (err) { console.error(err); throw err; }
-  };
+test('SQL Server | API và phân quyền', async t => {
+  const db=await testDatabase(t);
   const server = createApp(undefined, db).listen(0, '127.0.0.1');
   t.after(() => { server.closeAllConnections(); server.close(); });
   await new Promise(resolve => server.once('listening', resolve));
@@ -29,7 +16,7 @@ test('SQL Server | auth, users, catalog, uploads', async t => {
   let token = '';
   async function send(method: string, path: string, status: number, body?: unknown) {
     const res = await fetch(base + path, {
-      method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
       body: JSON.stringify(body),
     });
     const text = await res.text();
@@ -45,11 +32,88 @@ test('SQL Server | auth, users, catalog, uploads', async t => {
   assert.equal((await send('PUT', '/users/me', 200, { name: 'Hà', phone: '0123456789' })).name, 'Hà');
   await send('GET', '/users', 403);
   await send('POST', '/categories', 403, {});
+  await send('POST', '/schedule', 403, {});
   const refresh = { refreshToken: session.refreshToken };
   token = (await send('POST', '/auth/refresh', 200, refresh)).accessToken;
   await send('POST', '/auth/refresh', 401, refresh);
   await db("UPDATE dbo.users SET role='admin'");
+  const slot = { channelId: 1, title: 'Lịch đêm', date: '2034-08-22', start: '23:30', end: '01:00' };
+  const event = await send('POST','/schedule',201,slot);
+  assert.equal(event.endsAt,'2034-08-22T18:00:00.000Z');
+  assert.equal((await send('GET','/schedule?date=2034-08-23&channelId=1',200))[0].title, slot.title);
+  await send('POST','/schedule',409,slot);
+  await send('PUT','/schedule/'+event.id,200,{...slot,status:'draft'});
+  await send('GET','/schedule/'+event.id,404);
+  await send('DELETE','/schedule/'+event.id,204);
+  const plan = { id:'test-plan', name:'Gói test', cover:'sport', access:['sports'], features:['Thể thao'], prices:{1:100,3:200,12:500} };
+  await send('POST','/plans',201,plan);
+  const {id: planId, ...body} = plan;
+  await send('PUT','/plans/'+planId,200,{...body,visible:false});
+  await send('GET','/plans/'+planId,404);
+  assert.equal((await send('GET','/plans',200)).length,3);
+  const order = { planId:'the-thao', months:12, code:'chao20' };
+  await send('POST','/subscriptions/quote',422,{...order,code:'BONGDA20'});
+  await send('POST','/subscriptions/quote',400,{...order,total:1});
+  assert.equal((await send('POST','/subscriptions/quote',200,order)).discount,50000);
+  const sub = await send('POST','/subscriptions',201,order);
+  assert.equal(sub.total,910000);
+  await send('POST','/subscriptions',422,order);
+  await send('PATCH','/subscriptions/'+sub.id,200,{status:'active'});
+  assert.equal((await send('GET','/subscriptions',200))[0].status,'active');
+  const promo = {name:'Giảm tiền', start:'2020-01-01',end:'2090-01-01',percent:false,amount:30000};
+  const campaign = await send('POST','/campaigns',201,promo);
+  const coupon = { campaign:Number(campaign.id), code:'SALE30', recipient:login.email, limit:1 };
+  const gift = await send('POST','/coupons',201,coupon);
+  await send('POST','/coupons',409,coupon);
+  await send('PUT','/campaigns/'+campaign.id,409,{...promo,automatic:true});
+  const choice = {planId:'giai-tri',months:1,code:coupon.code};
+  assert.equal((await send('POST','/subscriptions/quote',200,choice)).total,30000);
+  await send('PUT','/coupons/'+gift.id,200,{...coupon,active:false});
+  await send('POST','/subscriptions/quote',422,choice);
+  await send('POST','/campaigns',201,{...promo,automatic:true});
+  assert.equal((await send('POST','/subscriptions/quote',200,{planId:'the-thao',months:1})).total,70000);
+  const home = await send('GET','/admin/home',200);
+  assert.equal(home.rows.length,5);
+  home.banners[0].visible = false;
+  await send('PUT','/admin/home',204,home);
+  assert.equal((await send('GET','/home',200)).banners.length,1);
+  const item = {type:'channel',targetId:1};
+  const favorite = await send('PUT','/watchlist',200,item);
+  await send('PUT','/watchlist',200,item);
+  assert.equal((await send('GET','/watchlist',200)).length,1);
+  await send('PUT','/history',200,{...item,positionSeconds:4});
+  const viewed = await send('PUT','/history',200,{...item,positionSeconds:35});
+  assert.equal(Number((await send('GET','/history',200))[0].positionSeconds),35);
+  await send('DELETE','/history/'+viewed.id,204);
+  await send('PUT','/watchlist',404,{...item,targetId:6});
+  await send('PUT','/sync/settings',200,{enabled:true,minutes:15});
+  const source = await send('POST','/sync/sources',201,{name:'Test',categoryId:1,type:'api',address:'',automatic:false});
+  const feed = {videos:[{title:'Test',source:'MP4',externalId:'id-1',mediaUrl:'/test.mp4'}]};
+  const sync = '/sync/sources/'+source.id;
+  assert.equal((await send('POST',sync+'/import',200,feed)).added,1);
+  assert.equal((await send('POST',sync+'/import',200,feed)).added,0);
+  assert.equal((await send('GET','/sync/logs',200)).length,2);
+  assert.equal((await send('GET','/dashboard',200)).videos,9);
+  const oldFeeds = process.env.SYNC_FEEDS;
+  process.env.SYNC_FEEDS = JSON.stringify({[source.id]:'https://feed.example.com/'});
+  try {
+    const run = await runSync(db,String(source.id),async()=>new Response(JSON.stringify(feed)));
+    assert.equal(run.added,0);
+  } finally {
+    if (oldFeeds===undefined) delete process.env.SYNC_FEEDS;
+    else process.env.SYNC_FEEDS=oldFeeds;
+  }
+  await send('DELETE',sync,204);
+  await db("UPDATE dbo.channels SET stream_url=N'/sample.m3u8' WHERE id=1");
+  assert.equal((await send('GET','/channels/1',200)).streamUrl,'/sample.m3u8');
   const second = await send('POST', '/auth/register', 201, { ...login, name: 'Test', email: 'second@example.com' });
+  const firstToken = token;
+  token = second.accessToken;
+  assert.equal((await send('GET','/channels/1',200)).streamUrl,null);
+  await send('DELETE','/watchlist/'+favorite.id,404);
+  await send('GET','/admin/home',403);
+  token = firstToken;
+  await send('DELETE','/watchlist/'+favorite.id,204);
   await send('PATCH', '/users/' + second.user.id, 200, { role: 'customer', isActive: false });
   const adminToken = token;
   token = second.accessToken;

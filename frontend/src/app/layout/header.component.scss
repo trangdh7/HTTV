@@ -7,20 +7,20 @@ a { color: #fff; text-decoration: none; }
 
 .logo {
   padding: 4px 6px; margin-right: 25px; font: 900 2rem / 1 Arial, sans-serif;
-  background: linear-gradient(90deg, #000 62%, #d71920 62%);
+  background: linear-gradient(90deg, #000 62%, var(--logo-color) 62%);
 }
 
 nav {
   display: flex; gap: 22px; flex: 1; overflow-x: auto; white-space: nowrap;
   font-weight: 700; font-size: 1.25rem;
 
-  .active { color: #e8374f; }
+  .active { color: var(--accent); }
 }
 
 .search { display: flex; }
 
 .buy {
-  background: #e8374f; color: #fff; border: 0; border-radius: 4px;
+  background: var(--accent); color: var(--on-accent); border: 0; border-radius: 4px;
   font-style: italic; font-weight: 800; white-space: nowrap; padding: .6rem .5rem;
 }
 
@@ -44,7 +44,7 @@ nav {
 
   a:hover, button:hover { background: #2a2a2a; }
 
-  button { color: #ff6b7d; border-top: 1px solid #333; }
+  button { color: var(--accent-text); border-top: 1px solid #333; }
 }
 
 .login { padding: .5rem; color: #fff; border: 1px solid #555; border-radius: 4px; white-space: nowrap; }
