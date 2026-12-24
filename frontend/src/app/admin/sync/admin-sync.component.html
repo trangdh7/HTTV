@@ -1,0 +1,62 @@
+<header>
+  <h1>{{ t('admin.sync') }}</h1>
+  <button class="action" [disabled]="!service.hasConnected()" (click)="service.run('all')">
+    <app-icon name="sync" [size]="18" />{{ t('admin.syncAll') }}
+  </button>
+  <button class="action add" (click)="editor.open()">
+    <app-icon name="plus" [size]="18" />{{ t('admin.addSource') }}
+  </button>
+</header>
+
+@if (service.failed()) { <p class="error" role="alert">{{ t('admin.saveFailed') }}</p> }
+<section class="auto">
+  <span class="refresh"><app-icon name="refresh" [size]="25" /></span>
+  <div class="summary">
+    <h2>{{ t('admin.autoSync') }}</h2>
+    <div>{{ t('admin.syncLast', { time: (state().last | date:'HH:mm') ?? '' }) }} ·
+      {{ state().enabled ? t('admin.syncNext', { time: (state().next | date:'HH:mm') ?? '' }) : t('admin.syncOff') }}
+    </div>
+  </div>
+  <label>{{ t('admin.frequency') }}
+    <span class="frequency">
+      <app-icon name="clock" [size]="18" />
+      <select #frequency [value]="state().minutes" (change)="service.schedule(state().enabled, +frequency.value)">
+        @for (n of [5, 15, 30, 60]; track n) {
+          <option [value]="n" [selected]="state().minutes === n">{{ n === 60 ? t('admin.everyHour') : t('admin.everyMinutes', { n }) }}</option>
+        }
+      </select>
+      <app-icon name="chevron-down" />
+    </span>
+  </label>
+  <button class="switch" role="switch" [attr.aria-checked]="state().enabled" [attr.aria-label]="t('admin.autoSync')"
+    (click)="service.schedule(!state().enabled, state().minutes)"></button>
+</section>
+
+<div class="heading">
+  <h2>{{ t('admin.contentSources') }}</h2>
+  <span>{{ t('admin.sourceCount', { n: state().sources.length }) }}</span>
+</div>
+<app-source-table (edit)="editor.open($event)" />
+
+<section class="history">
+  <h2>{{ t('admin.syncHistory') }}</h2>
+  <div class="logs" aria-live="polite">
+    @for (entry of state().logs; track entry) {
+      <div class="entry">
+        <app-icon [name]="entry.warning ? 'warning' : 'check-circle'" [class.warning]="entry.warning" [size]="17" />
+        <time [title]="(entry.time | date:'dd/MM/yyyy HH:mm') ?? ''">{{ entry.time | date:'HH:mm' }}</time>
+        <strong>{{ tr(entry.name) }}</strong>
+        <span>{{ t(entry.message) }}</span>
+        @if (entry.warning) {
+          @if (source(entry.id); as item) {
+            @if (!item.address) {
+              <button (click)="editor.open(item)">{{ t('admin.configure') }} <app-icon name="chevron-right" /></button>
+            }
+          }
+        }
+      </div>
+    }
+  </div>
+</section>
+<p class="note">{{ t('admin.syncDemo') }}</p>
+<app-source-editor #editor />

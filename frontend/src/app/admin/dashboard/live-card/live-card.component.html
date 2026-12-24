@@ -1,0 +1,13 @@
+<article [style.background]="background(event())">
+  <div class="top">
+    <span class="badge"><app-icon name="live" [size]="14" />{{ t('admin.live') }}</span>
+    <strong>{{ event().channel }}</strong>
+    <button type="button" class="edit" disabled [title]="t('admin.soon')" [attr.aria-label]="t('admin.edit')">
+      <app-icon name="edit" />
+    </button>
+  </div>
+  <h2>{{ tr(event().title) }}</h2>
+  <p>{{ tr(event().meta) }}</p>
+  <button type="button" class="watch" (click)="watch()"><app-icon name="play" />{{ t('admin.watchNow') }}</button>
+  <div class="progress"><i [style.width.%]="event().progress"></i></div>
+</article>

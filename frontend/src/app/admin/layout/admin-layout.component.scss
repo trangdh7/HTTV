@@ -1,0 +1,28 @@
+// Màu dùng chung cho mọi component trong khu vực admin.
+:host {
+  --admin-bg: #111216;
+  --admin-side: #15161b;
+  --admin-panel: #191b21;
+  --admin-line: #272a32;
+  --admin-muted: #9a9da8;
+  --admin-accent: #f23553;
+
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--admin-bg);
+}
+
+.content {
+  padding: 32px 40px;
+}
+
+@media (max-width: 900px) {
+  :host {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .content {
+    padding: 20px 16px;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "home": "home",
+  "tv": "tv",
+  "channels": "channels",
+  "hbo": "hbo-go",
+  "watchlist": "watchlist",
+  "search": "search",
+  "packages": "packages",
+  "login": "login",
+  "register": "register",
+  "forgot": "forgot-password",
+  "profile": "profile",
+  "profilePlan": "profile/plan",
+  "shows": "shows",
+  "showNew": "shows/new",
+  "show": "shows/:id",
+  "showEdit": "shows/:id/edit"
+}

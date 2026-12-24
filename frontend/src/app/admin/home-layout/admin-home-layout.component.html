@@ -1,0 +1,75 @@
+<header>
+  <h1>{{ t('admin.homeLayout') }}</h1>
+  <span role="status">{{ feedback }}</span>
+  <button (click)="previewing.set(true); preview.showModal()"><app-icon name="eye" [size]="18" />{{ t('admin.previewLayout') }}</button>
+  <button class="primary" (click)="save()"><app-icon name="check" [size]="18" />{{ t('admin.saveLayout') }}</button>
+</header>
+
+<section (change)="feedback = ''" (click)="feedback = ''">
+  <header>
+    <h2>{{ t('admin.featured') }}</h2>
+    <span>{{ draft.banners.length }} banner</span>
+    <button (click)="editor.open('banner')"><app-icon name="plus" [size]="18" />{{ t('admin.addBanner') }}</button>
+  </header>
+  <div class="banners">
+    @for (b of draft.banners; track b; let i = $index) {
+      <article>
+        <div class="poster" [style.background]="background(service.banner(b))">
+          <b>{{ i < 9 ? '0' : '' }}{{ i + 1 }}</b>
+        </div>
+        <aside>
+          <strong>{{ tr(b.title) }}</strong>
+          <span>{{ t('admin.bannerLink') }}</span>
+          <label>{{ t('admin.visible') }}<input type="checkbox" role="switch" [(ngModel)]="b.visible" [attr.aria-label]="t('admin.visible') + ' ' + tr(b.title)" /></label>
+          <footer>
+            <button (click)="editor.open('banner', i, b)"><app-icon name="edit" [size]="18" />{{ t('admin.layoutEdit') }}</button>
+            <app-layout-actions [index]="i" [size]="draft.banners.length" [title]="tr(b.title)"
+              (move)="move(draft.banners, i, $event)" (deleted)="draft.banners.splice(i, 1)" />
+          </footer>
+        </aside>
+      </article>
+    }
+  </div>
+  <footer class="options">
+    <label><app-icon name="swap" />{{ t('admin.bannerOrder') }}
+      <select [(ngModel)]="draft.reverse">
+        <option [ngValue]="false">{{ t('admin.manualOrder') }}</option>
+        <option [ngValue]="true">{{ t('admin.reverseOrder') }}</option>
+      </select>
+    </label>
+    <label>{{ t('admin.advance') }}
+      <select [(ngModel)]="draft.seconds">
+        <option [ngValue]="0">{{ t('admin.offTimer') }}</option>
+        @for (n of [3, 5, 6, 8, 10, 15]; track n) { <option [ngValue]="n">{{ t('admin.seconds', { n }) }}</option> }
+      </select>
+    </label>
+  </footer>
+</section>
+
+<section class="rows" (click)="feedback = ''">
+  <header>
+    <h2>{{ t('admin.homeRows') }}</h2>
+    <button (click)="editor.open('row')"><app-icon name="plus" [size]="18" />{{ t('admin.addRow') }}</button>
+  </header>
+  @for (r of draft.rows; track r; let i = $index) {
+    <div class="row" (dragover)="$event.preventDefault()" (drop)="$event.preventDefault(); move(draft.rows, dragIndex, i)">
+      <span draggable="true" (dragstart)="dragIndex = i" (dragend)="dragIndex = undefined"><app-icon name="grip" [size]="20" /></span>
+      <app-icon [name]="icons[r.source]" [size]="18" />
+      <strong>{{ tr(r.title) }}</strong>
+      <span class="description">{{ description(r) }}</span>
+      <small>{{ count(r) }}</small>
+      <input type="checkbox" role="switch" [(ngModel)]="r.visible" [attr.aria-label]="t('admin.visible') + ' ' + tr(r.title)" />
+      <button [attr.aria-label]="t('admin.edit') + ' ' + tr(r.title)" (click)="editor.open('row', i, r)"><app-icon name="edit" [size]="18" /></button>
+      <app-layout-actions [index]="i" [size]="draft.rows.length" [title]="tr(r.title)"
+        (move)="move(draft.rows, i, $event)" (deleted)="draft.rows.splice(i, 1)" />
+    </div>
+  }
+</section>
+<app-layout-editor #editor (applied)="apply($event)" />
+<dialog #preview (close)="previewing.set(false)" [attr.aria-label]="t('admin.previewLayout')">
+  <button (click)="preview.close()" [attr.aria-label]="t('admin.cancel')"><app-icon name="close" /></button>
+  @if (previewing()) {
+    <app-home #home [draft]="draft" inert />
+    @if (!home.rows().length && !home.banners().length) { <p>{{ t('admin.emptyPreview') }}</p> }
+  }
+</dialog>

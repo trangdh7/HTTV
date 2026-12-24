@@ -1,0 +1,81 @@
+@use 'switch';
+
+:host {
+  display: block;
+  overflow-x: auto;
+  background: var(--admin-panel);
+  border: 1px solid #292c35;
+  border-radius: 15px;
+}
+table { width: 100%; min-width: 865px; table-layout: fixed; border-collapse: collapse; }
+th, td { padding: 0; text-align: left; }
+th {
+  height: 49px;
+  background: #202229;
+  font-size: 13px;
+  color: #a2a8b7;
+  &:first-child { width: 35%; text-indent: 23px; }
+  &:nth-child(2) { width: 13.8%; }
+  &:nth-child(3) { width: 16.4%; }
+  &:nth-child(4) { width: 17.2%; }
+  &:last-child { width: max(90px, 8.2%); }
+}
+td {
+  height: 86px;
+  border-top: 1px solid #2a2d35;
+  color: #d8dbe3;
+  overflow-wrap: anywhere;
+  &:nth-child(3) { color: #a2a8b7; }
+  &[colspan] { text-align: center; }
+}
+.source, .actions, .badge, .logo, i, .actions button { display: flex; align-items: center; }
+.source { gap: 16px; padding: 10px 23px; }
+strong { font-size: 15px; color: #f7f8fb; }
+small { display: block; margin-top: 5px; font-size: 13px; color: #a2a8b7; }
+.logo {
+  background: #ff385419;
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  justify-content: center;
+  flex: none;
+}
+.api { color: #76b2ff; background: #5098ff1c; }
+i { background: #ff133b; color: white; width: 24px; height: 17px; border-radius: 5px; justify-content: center; }
+.badge {
+  width: fit-content;
+  gap: 8px;
+  min-width: 96px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 20px;
+  color: #38dfac;
+  background: #12332b;
+  font-size: 12px;
+  font-weight: 600;
+  &::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+}
+.warning { color: #ffbc51; background: #352d22; }
+.ready { color: #89bfff; background: #1d2f45; }
+.switch { margin-left: 9px; }
+.actions {
+  position: relative;
+  gap: 7px;
+  margin-left: -6px;
+  button { background: none; color: #a2a8b7; border: 0; border-radius: 6px; gap: 8px; }
+  button:hover { background: #ffffff12; color: white; }
+}
+.menu {
+  position: absolute;
+  top: 100%;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  min-width: 135px;
+  padding: 5px;
+  background: #24262e;
+  border-radius: 9px;
+  box-shadow: 0 8px 24px #0008;
+  &.above { bottom: 100%; top: auto; }
+  button:last-child { color: #ff7080; }
+}

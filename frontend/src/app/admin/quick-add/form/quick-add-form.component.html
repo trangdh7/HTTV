@@ -1,0 +1,106 @@
+<form [formGroup]="form" (ngSubmit)="save(true)">
+  <div class="body">
+    @if (file(); as chosen) {
+      <div class="field">{{ t('admin.fileLabel') }}
+        <span class="link valid">
+          <app-icon name="file-video" [size]="18" />
+          <span class="filename">{{ chosen.name }}</span>
+          <small>{{ size(chosen.size) }}</small>
+          <button type="button" class="plain" [attr.aria-label]="t('admin.fileRemove')" (click)="file.set(null)">
+            <app-icon name="close" [size]="18" />
+          </button>
+        </span>
+      </div>
+    } @else {
+      <label class="field">{{ t('admin.linkLabel') }}
+        <span class="link" [class.valid]="link()">
+          @if (link()?.source === 'YouTube') {
+            <span class="youtube"><app-icon name="play" [size]="10" /></span>
+          } @else {
+            <app-icon name="link" [size]="18" />
+          }
+          <input type="url" formControlName="url" autofocus placeholder="https://" autocomplete="off" />
+          @if (link()) { <app-icon class="ok" name="check-circle" [size]="20" /> }
+        </span>
+      </label>
+      @if (value().url && !link()) { <small class="error" role="alert">{{ t('admin.badLink') }}</small> }
+      <button type="button" class="upload" (click)="videoInput.click()">
+        <app-icon name="upload" [size]="18" />{{ t('admin.filePick') }}
+      </button>
+    }
+    <input #videoInput type="file" accept="video/mp4,video/webm,video/ogg" hidden (change)="pickVideo(videoInput)" />
+    @if (fileError()) { <small class="error" role="alert">{{ t('admin.badFile') }}</small> }
+
+    @if (link(); as l) {
+      <div class="preview">
+        <span class="thumb" [style.background]="preview()"></span>
+        <span class="info">
+          @if (editingTitle()) {
+            <input formControlName="title" [placeholder]="title()" [attr.aria-label]="t('admin.name')" />
+          } @else {
+            <strong>{{ title() }}</strong>
+          }
+          <small>{{ catalog.label(form.controls.category.value) }} · {{ l.source }}</small>
+        </span>
+        <button type="button" class="plain" [attr.aria-label]="t('admin.edit')" [attr.aria-pressed]="editingTitle()"
+          (click)="editingTitle.set(!editingTitle())">
+          <app-icon [name]="editingTitle() ? 'check' : 'edit'" [size]="18" />
+        </button>
+      </div>
+    }
+
+    <div class="field">{{ t('admin.poster') }}
+      <div class="poster">
+        <button type="button" class="drop" [style.background]="poster() ? preview() : null" (click)="posterInput.click()">
+          @if (!poster()) { <app-icon name="image" [size]="22" />{{ t('admin.posterPick') }} }
+          @else { <span>{{ t('admin.posterChange') }}</span> }
+        </button>
+        @if (poster()) {
+          <button type="button" class="plain remove" [attr.aria-label]="t('admin.posterRemove')" (click)="poster.set('')">
+            <app-icon name="close" [size]="18" />
+          </button>
+        }
+        <input #posterInput type="file" accept="image/*" hidden (change)="pickPoster(posterInput)" />
+      </div>
+    </div>
+    @if (posterError()) { <small class="error" role="alert">{{ t('admin.badImage') }}</small> }
+
+    <div class="columns">
+      <label class="field">{{ t('admin.category') }}
+        <span class="select">
+          <app-icon name="flag" [size]="18" />
+          <select formControlName="category">
+            @for (c of categories(); track c) { <option [value]="c">{{ catalog.label(c) }}</option> }
+          </select>
+        </span>
+      </label>
+      <fieldset class="field">
+        <legend>{{ t('admin.contentType') }}</legend>
+        <span class="segment">
+          <label><input type="radio" formControlName="type" value="video" /><app-icon name="camera" [size]="18" />{{ t('admin.video') }}</label>
+          <label><input type="radio" formControlName="type" value="live" /><app-icon name="live" [size]="18" />{{ t('admin.live') }}</label>
+        </span>
+      </fieldset>
+    </div>
+
+    <label class="toggle">{{ t('admin.showOnHome') }}
+      <input type="checkbox" role="switch" formControlName="showOnHome" />
+    </label>
+
+    <button type="button" class="plain more" [attr.aria-expanded]="more()" (click)="more.set(!more())">
+      <app-icon name="sliders" [size]="18" /><span>{{ t('admin.moreOptions') }}</span><app-icon name="chevron-down" />
+    </button>
+    @if (more()) {
+      <label class="field">{{ t('admin.description') }}
+        <textarea formControlName="description" rows="3"></textarea>
+      </label>
+    }
+  </div>
+
+  @if (saveError()) { <p class="error full" role="alert">{{ t('admin.saveFailed') }}</p> }
+  <div class="footer">
+    <button type="button" class="plain cancel" (click)="done.emit()">{{ t('admin.cancel') }}</button>
+    <button type="button" class="secondary" [disabled]="!link() || !form.controls.category.value || saving()" (click)="save(false)">{{ t('admin.saveOnly') }}</button>
+    <button type="submit" class="primary" [disabled]="!link() || !form.controls.category.value || saving()"><app-icon name="play" />{{ t('admin.saveWatch') }}</button>
+  </div>
+</form>

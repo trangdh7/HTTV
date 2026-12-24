@@ -1,0 +1,87 @@
+<dialog #dialog aria-labelledby="channel-form-title" (cancel)="close()">
+  <div class="head">
+    <h2 id="channel-form-title">{{ t(channel() ? 'admin.editChannel' : 'admin.addChannel') }}</h2>
+    <button type="button" class="plain" [attr.aria-label]="t('player.close')" (click)="close()">
+      <app-icon name="close" [size]="20" />
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="body">
+      <div class="field">{{ t('admin.channelLogo') }}
+        <div class="logo-row">
+          <app-channel-logo class="large" [name]="value().name ?? ''" [color]="color()" [logo]="logo()" />
+          <div>
+            <button type="button" class="secondary" (click)="logoInput.click()">
+              <app-icon name="upload" [size]="18" />{{ t('admin.changeLogo') }}
+            </button>
+            <small>{{ t('admin.logoHint') }}</small>
+          </div>
+          <input #logoInput type="file" [accept]="logoTypes" hidden (change)="pickLogo(logoInput)" />
+        </div>
+        @if (logoError()) { <small class="error" role="alert">{{ t('admin.badImage') }}</small> }
+      </div>
+
+      <label class="field">{{ t('admin.channelName') }}
+        <span class="control"><input formControlName="name" autocomplete="off" /></span>
+      </label>
+      <label class="field">{{ t('admin.category') }}
+        <span class="control">
+          <app-icon [name]="categoryIcon()" [size]="18" />
+          <select formControlName="category">
+            @for (c of categories(); track c) { <option [value]="c">{{ catalog.label(c) }}</option> }
+          </select>
+          <app-icon class="arrow" name="chevron-down" />
+        </span>
+      </label>
+
+      <h3>{{ t('admin.source') }}</h3>
+      <label class="field">{{ t('admin.format') }}
+        <span class="control">
+          <app-icon name="live" [size]="18" />
+          <select formControlName="source">
+            @for (f of formats; track f.value) { <option [value]="f.value">{{ f.label }}</option> }
+          </select>
+          <app-icon class="arrow" name="chevron-down" />
+        </span>
+      </label>
+      <label class="field">{{ t('admin.streamLink') }}
+        <span class="control">
+          <app-icon name="link" [size]="18" />
+          <input type="url" formControlName="url" placeholder="https://" autocomplete="off" />
+        </span>
+      </label>
+      @if (badLink()) { <small class="error" role="alert">{{ t('admin.badLink') }}</small> }
+      @if (wrongFormat()) { <small class="error" role="alert">{{ t('admin.wrongFormat') }}</small> }
+
+      <div class="check-row">
+        <span class="state" role="status" [class]="checking() ? '' : health()">
+          @if (checking()) {
+            {{ t('admin.checking') }}
+          } @else if (health() === 'ok') {
+            <app-icon name="check-circle" [size]="18" />{{ t('admin.connected') }}
+          } @else if (health() === 'warn') {
+            <app-icon name="close" [size]="18" />{{ t('admin.notConnected') }}
+          } @else {
+            {{ t('admin.healthUnknown') }}
+          }
+        </span>
+        <button type="button" class="secondary" [disabled]="!link() || checking()" (click)="check()">
+          <app-icon name="sync" [size]="18" />{{ t('admin.recheck') }}
+        </button>
+      </div>
+
+      <label class="toggle">{{ t('admin.showOnSite') }}
+        <input type="checkbox" role="switch" formControlName="visible" />
+      </label>
+    </div>
+
+    @if (saveError()) { <p class="error full" role="alert">{{ t('admin.saveFailed') }}</p> }
+    <div class="footer">
+      <button type="button" class="secondary" (click)="close()">{{ t('admin.cancel') }}</button>
+      <button type="submit" class="primary" [disabled]="!valid()">
+        <app-icon name="check" [size]="18" />{{ t(channel() ? 'admin.saveChanges' : 'admin.save') }}
+      </button>
+    </div>
+  </form>
+</dialog>

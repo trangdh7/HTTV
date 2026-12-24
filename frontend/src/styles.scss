@@ -1,0 +1,8 @@
+:root { --gutter: 33px; color-scheme: dark; }
+@media (max-width: 800px) { :root { --gutter: 16px; } }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #0f0f0f; color: #fff; }
+input, select, textarea, button { font: inherit; padding: .5rem; }
+button { cursor: pointer; }
+.card { display: block; background: #1c1c1c; border-radius: 8px; padding: 1rem; margin-bottom: .75rem; color: inherit; text-decoration: none; }
+.card a { color: #ff6b7d; margin-right: .5rem; }
+.error { color: #f87171; }

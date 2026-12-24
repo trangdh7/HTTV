@@ -1,0 +1,178 @@
+$category-list: false !default;
+
+// Đầu trang, bộ lọc, menu thao tác: dùng chung cho các trang danh sách của admin.
+:host {
+  display: block;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.9rem;
+}
+
+button {
+  color: #fff;
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 42px;
+  padding: 0 24px;
+  background: #24262e;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  font-size: .88rem;
+  font-weight: 700;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.search,
+.select {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  color: var(--admin-muted);
+}
+
+.search {
+  padding: 0 14px;
+}
+
+.search:focus-within,
+.select:focus-within {
+  border-color: var(--admin-accent);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: #fff;
+}
+
+.select {
+  position: relative;
+
+  select {
+    appearance: none;
+    width: 100%;
+    padding: .5rem 40px .5rem 15px;
+    background: none;
+    border: 0;
+    outline: 0;
+    color: #fff;
+    font-size: .9rem;
+  }
+
+  app-icon {
+    position: absolute;
+    right: 16px;
+    pointer-events: none;
+  }
+}
+
+option {
+  background: var(--admin-panel);
+}
+
+@if not $category-list {
+  .hls {
+    color: #6ea8ff;
+  }
+
+  .youtube {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 14px;
+    border-radius: 3px;
+    background: #ff1a3c;
+  }
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  color: var(--admin-muted);
+  font-size: .85rem;
+}
+
+.menu {
+  position: fixed;
+  z-index: 10;
+  display: grid;
+  min-width: 180px;
+  padding: 6px;
+  background: #24262e;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #0008;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    font-size: .85rem;
+    text-align: left;
+
+    &:hover:not(:disabled) {
+      background: #ffffff12;
+    }
+
+    &:disabled {
+      opacity: .4;
+      cursor: default;
+    }
+  }
+
+  .danger {
+    color: #f87171;
+  }
+}
+
+@if not $category-list {
+  @media (max-width: 1100px) {
+    .filters {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .search {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .filters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

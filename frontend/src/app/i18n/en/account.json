@@ -1,0 +1,16 @@
+{
+  "profile": "My profile",
+  "plan": "Current plan",
+  "logout": "Sign out",
+  "title": "Account",
+  "name": "Full name",
+  "email": "Email",
+  "phone": "Phone number",
+  "noPhone": "Not provided",
+  "planName": "{name} plan",
+  "expires": "Term: {duration}, expires on {date}",
+  "change": "Change plan",
+  "noPlan": "You have no plan yet.",
+  "buy": "Get a K+ plan",
+  "signedOut": "You are not signed in"
+}

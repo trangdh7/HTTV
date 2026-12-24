@@ -1,0 +1,22 @@
+{
+  "list": "Danh sách chương trình",
+  "add": "Thêm chương trình",
+  "searchName": "Tìm theo tên...",
+  "searchNameLabel": "Tìm theo tên",
+  "genre": "Thể loại",
+  "allGenres": "Tất cả thể loại",
+  "loadListError": "Không tải được dữ liệu. Backend đã chạy chưa?",
+  "empty": "Không có chương trình nào.",
+  "edit": "Sửa",
+  "delete": "Xoá",
+  "confirmDelete": "Xoá \"{title}\"?",
+  "loadError": "Không tải được chương trình.",
+  "deleteError": "Xoá không thành công.",
+  "saveError": "Lưu không thành công.",
+  "editTitle": "Sửa chương trình",
+  "name": "Tên",
+  "year": "Năm",
+  "rating": "Điểm (0-10)",
+  "description": "Mô tả",
+  "save": "Lưu"
+}

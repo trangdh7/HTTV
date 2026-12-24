@@ -1,0 +1,109 @@
+@use '../list-page';
+
+.calendar {
+  padding: 14px 20px 18px;
+  background: var(--admin-panel);
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  strong {
+    margin: 0 20px 0 6px;
+    font-size: 1.1rem;
+  }
+
+  .select {
+    margin-left: auto;
+    min-width: 206px;
+    min-height: 36px;
+  }
+
+  .select .lead {
+    position: static;
+    margin-left: 14px;
+  }
+
+  .select select {
+    padding-left: 0;
+  }
+}
+
+.arrow {
+  display: inline-flex;
+  padding: 6px;
+  background: none;
+  border: 0;
+}
+
+.today {
+  min-height: 34px;
+  padding: 0 20px;
+  background: none;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(84px, 1fr));
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.day {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 4px 10px;
+  background: #1f2128;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--admin-muted);
+  font-size: .85rem;
+
+  strong {
+    color: #fff;
+    font-size: 1.3rem;
+  }
+
+  // Hôm nay, khi đang xem ngày khác.
+  &[aria-current] {
+    border-color: var(--admin-line);
+  }
+
+  &[aria-pressed='true'] {
+    background: #f2355333;
+    border-color: #f2355399;
+    color: var(--admin-accent);
+    font-weight: 700;
+  }
+}
+
+.dots {
+  display: flex;
+  gap: 4px;
+  height: 5px;
+
+  i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+@media (max-width: 600px) {
+  .bar .select {
+    width: 100%;
+    margin-left: 0;
+  }
+}

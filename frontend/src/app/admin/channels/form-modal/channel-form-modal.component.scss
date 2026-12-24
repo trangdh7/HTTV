@@ -1,0 +1,267 @@
+// Khung trượt: cao hết màn hình, dính mép phải.
+dialog {
+  width: min(548px, 100vw);
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  overflow: hidden;
+  background: var(--admin-panel);
+  border: 0;
+  border-left: 1px solid var(--admin-line);
+  color: #fff;
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    animation: slide .2s ease-out;
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / .66);
+  }
+}
+
+@keyframes slide {
+  from {
+    translate: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] {
+    animation: none;
+  }
+}
+
+form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.head,
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 30px;
+}
+
+.head {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--admin-line);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+
+h3 {
+  margin: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--admin-line);
+  font-size: 1.15rem;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  padding: 26px 30px;
+  overflow-y: auto;
+
+  > * {
+    flex: none;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: .88rem;
+  font-weight: 700;
+}
+
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  div {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+  }
+
+  small {
+    color: var(--admin-muted);
+    font-weight: 400;
+  }
+}
+
+.control {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  font-weight: 400;
+
+  &:focus-within {
+    border-color: var(--admin-accent);
+  }
+
+  input,
+  select {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0;
+    background: none;
+    border: 0;
+    outline: 0;
+    color: #fff;
+  }
+
+  select {
+    appearance: none;
+    padding-right: 28px;
+  }
+
+  .arrow {
+    position: absolute;
+    right: 14px;
+    pointer-events: none;
+  }
+}
+
+option {
+  background: var(--admin-panel);
+}
+
+.check-row,
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.check-row {
+  margin-top: -8px;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--admin-muted);
+  font-size: .85rem;
+  font-weight: 700;
+
+  &.ok {
+    color: #4ade9f;
+  }
+
+  &.warn {
+    color: #f5b85c;
+  }
+}
+
+.toggle {
+  padding-top: 24px;
+  border-top: 1px solid var(--admin-line);
+  font-size: .88rem;
+  font-weight: 700;
+
+  input {
+    appearance: none;
+    position: relative;
+    width: 36px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border-radius: 999px;
+    background: #3a3d46;
+    cursor: pointer;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      transition: translate .15s;
+    }
+
+    &:checked {
+      background: var(--admin-accent);
+    }
+
+    &:checked::after {
+      translate: 16px;
+    }
+  }
+}
+
+.secondary,
+.primary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 24px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  color: #fff;
+  font-size: .85rem;
+  font-weight: 700;
+
+  &:disabled {
+    opacity: .45;
+    cursor: default;
+  }
+}
+
+.secondary {
+  background: #1f2128;
+}
+
+.primary {
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+}
+
+.plain {
+  border: 0;
+  background: none;
+  color: #c9cbd3;
+}
+
+.error {
+  color: #f87171;
+}
+
+.full {
+  margin: 0;
+  padding: 0 30px 12px;
+  font-size: .85rem;
+}

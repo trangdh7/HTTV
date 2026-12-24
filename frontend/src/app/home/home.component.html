@@ -1,0 +1,10 @@
+@if (banners().length) {
+  <app-banner-row [items]="banners()" [seconds]="layout().seconds" />
+}
+@for (r of rows(); track r.row) {
+  @if (r.row.source === 'categories') {
+    <app-category-row [heading]="r.row.title" [items]="r.items" />
+  } @else {
+    <app-match-row [heading]="r.row.title" [items]="r.items" [schedule]="r.row.source === 'category' && r.row.category === 'admin.football'" />
+  }
+}

@@ -1,0 +1,47 @@
+<div class="head">
+  <h2>{{ t('admin.recent') }}</h2>
+  <a routerLink="/admin/library">{{ t('admin.library') }}<app-icon name="chevron-right" /></a>
+</div>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>{{ t('admin.name') }}</th>
+        <th>{{ t('admin.category') }}</th>
+        <th>{{ t('admin.source') }}</th>
+        <th>{{ t('admin.status') }}</th>
+        <th>{{ t('admin.updated') }}</th>
+        <th [attr.aria-label]="t('admin.actions')"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track $index) {
+        <tr>
+          <td>
+            <span class="name">
+              <span class="thumb" [style.background]="background(item)"></span><strong>{{ tr(item.title) }}</strong>
+            </span>
+          </td>
+          <td>{{ catalog.label(item.category) }}</td>
+          <td>
+            <span class="source">
+              @switch (item.source) {
+                @case ('HLS') { <app-icon class="hls" name="live" [size]="18" /> }
+                @case ('YouTube') { <span class="youtube"><app-icon name="play" [size]="10" /></span> }
+                @default { <app-icon name="file-video" [size]="18" /> }
+              }
+              {{ item.source }}
+            </span>
+          </td>
+          <td><span class="status" [class]="item.status">{{ t(status[item.status]) }}</span></td>
+          <td class="muted">{{ item.updated }}</td>
+          <td>
+            <button type="button" disabled [title]="t('admin.soon')" [attr.aria-label]="t('admin.actions')">
+              <app-icon name="more" [size]="20" />
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

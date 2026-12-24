@@ -1,0 +1,12 @@
+{
+  "title": "Mua gói K+",
+  "step1": "1. Chọn thời hạn",
+  "step2": "2. Chọn gói",
+  "perMonth": "/tháng",
+  "money": "{amount}đ",
+  "summary": "Gói {name} · {duration}",
+  "submit": "Đăng ký",
+  "done": "Đã đăng ký thử (bản demo, không trừ tiền).",
+  "view": "Xem gói đang sử dụng",
+  "needLogin": "Bạn cần đăng nhập để đăng ký gói."
+}

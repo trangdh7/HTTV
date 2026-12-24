@@ -1,0 +1,59 @@
+header {
+  display: flex; align-items: center; gap: 20px;
+  min-height: 80px; padding: 0 var(--gutter); border-bottom: 1px solid #222;
+}
+
+a { color: #fff; text-decoration: none; }
+
+.logo {
+  padding: 4px 6px; margin-right: 25px; font: 900 2rem / 1 Arial, sans-serif;
+  background: linear-gradient(90deg, #000 62%, #d71920 62%);
+}
+
+nav {
+  display: flex; gap: 22px; flex: 1; overflow-x: auto; white-space: nowrap;
+  font-weight: 700; font-size: 1.25rem;
+
+  .active { color: #e8374f; }
+}
+
+.search { display: flex; }
+
+.buy {
+  background: #e8374f; color: #fff; border: 0; border-radius: 4px;
+  font-style: italic; font-weight: 800; white-space: nowrap; padding: .6rem .5rem;
+}
+
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle, #f3e7a1 35%, #d8b400 40%);
+}
+
+.user { position: relative; flex: none; }
+
+.toggle { display: flex; align-items: center; gap: 4px; background: none; border: 0; padding: 0; color: #aaa; }
+
+.menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: 220px;
+  display: flex; flex-direction: column; padding: 6px 0;
+  background: #1c1c1c; border: 1px solid #333; border-radius: 8px; box-shadow: 0 8px 24px #000a;
+
+  strong { padding: .6rem 1rem; border-bottom: 1px solid #333; }
+
+  a, button { padding: .6rem 1rem; text-align: left; background: none; border: 0; color: #fff; }
+
+  a:hover, button:hover { background: #2a2a2a; }
+
+  button { color: #ff6b7d; border-top: 1px solid #333; }
+}
+
+.login { padding: .5rem; color: #fff; border: 1px solid #555; border-radius: 4px; white-space: nowrap; }
+
+
+@media (max-width: 800px) {
+  header { flex-wrap: wrap; padding-block: 12px; gap: 8px; }
+  .logo { margin-right: 0; }
+  .buy, .login { font-size: .8rem; padding: .45rem .35rem; }
+  nav { order: 1; flex-basis: 100%; font-size: 1rem; }
+  .search { margin-left: auto; }
+}

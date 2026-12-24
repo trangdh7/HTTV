@@ -1,0 +1,325 @@
+:host {
+  display: block;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.link,
+.select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  font-weight: 400;
+}
+
+.link:focus-within,
+.link.valid {
+  border-color: var(--admin-accent);
+}
+
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  color: #fff;
+}
+
+option {
+  background: var(--admin-panel);
+}
+
+textarea {
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.upload {
+  border: 1px dashed #454955;
+  background: none;
+  color: var(--admin-muted);
+}
+
+.filename {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.youtube {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+  background: #ff1a3c;
+}
+
+.ok {
+  color: #4ade9f;
+}
+
+.error {
+  color: #f87171;
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  background: #1f2128;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+}
+
+.thumb {
+  flex: none;
+  width: 128px;
+  height: 72px;
+  border-radius: 6px;
+}
+
+.info {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+
+  strong {
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: var(--admin-muted);
+  }
+
+  input {
+    border-bottom: 1px solid var(--admin-accent);
+    padding: .2rem 0;
+  }
+}
+
+.poster {
+  position: relative;
+}
+
+.drop {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  flex-direction: row;
+  border: 1px dashed #454955;
+  background: none;
+  color: var(--admin-muted);
+
+  span {
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: #000a;
+    color: #fff;
+  }
+}
+
+.remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  background: #000a;
+  color: #fff;
+}
+
+.full {
+  margin: 0;
+  padding: 0 24px 12px;
+  font-size: .85rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.segment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+
+  label {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    border-radius: 6px;
+    color: var(--admin-muted);
+    cursor: pointer;
+  }
+
+  label:has(:checked) {
+    background: #2b2e37;
+    color: #fff;
+  }
+
+  label:has(:focus-visible) {
+    outline: 2px solid #fff;
+  }
+
+  // Ẩn nút tròn nhưng vẫn chọn được bằng bàn phím.
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--admin-line);
+  font-size: .85rem;
+  font-weight: 700;
+
+  input {
+    appearance: none;
+    position: relative;
+    width: 34px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border-radius: 999px;
+    background: #3a3d46;
+    cursor: pointer;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      transition: translate .15s;
+    }
+
+    &:checked {
+      background: var(--admin-accent);
+    }
+
+    &:checked::after {
+      translate: 14px;
+    }
+  }
+}
+
+button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: .85rem;
+  font-weight: 700;
+
+  &:disabled {
+    opacity: .45;
+    cursor: default;
+  }
+}
+
+.plain {
+  border: 0;
+  background: none;
+  color: var(--admin-muted);
+}
+
+.more {
+  justify-content: flex-start;
+  padding: 0;
+
+  span {
+    flex: 1;
+    text-align: left;
+  }
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--admin-line);
+}
+
+.cancel {
+  margin-right: auto;
+}
+
+.secondary {
+  padding: 0 22px;
+  background: none;
+  border: 1px solid var(--admin-line);
+}
+
+.primary {
+  padding: 0 28px;
+  background: var(--admin-accent);
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .thumb {
+    width: 80px;
+    height: 45px;
+  }
+}
+
+// Viền khi chọn đã có ở khung .link, bỏ viền riêng của ô.
+.link input:focus {
+  outline: 0;
+}

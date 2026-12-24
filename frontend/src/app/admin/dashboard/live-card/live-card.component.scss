@@ -1,0 +1,86 @@
+:host {
+  display: grid;
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 260px;
+  padding: 24px 26px 18px;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+}
+
+.top {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: auto;
+  font-size: .85rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--admin-accent);
+  font-size: .75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+h2 {
+  margin: 24px 0 6px;
+  font-size: 1.9rem;
+}
+
+p {
+  margin: 0 0 22px;
+  color: #dcdee5;
+  font-size: .9rem;
+}
+
+button {
+  border: 0;
+  border-radius: 6px;
+}
+
+.edit {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: #0008;
+  color: #fff;
+  cursor: default;
+}
+
+.watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: .6rem 1.2rem;
+  background: #fff;
+  color: #111;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.progress {
+  align-self: stretch;
+  height: 3px;
+  margin-top: 24px;
+  background: #ffffff40;
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--admin-accent);
+  }
+}

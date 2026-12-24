@@ -1,0 +1,15 @@
+.switch {
+  display: flex;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 3px;
+  flex: none;
+  border: 0;
+  border-radius: 12px;
+  background: #424651;
+
+  &::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: white; }
+  &[aria-checked=true] { background: var(--admin-accent); justify-content: flex-end; }
+}

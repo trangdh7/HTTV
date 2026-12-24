@@ -1,0 +1,16 @@
+<div class="head">
+  <h2>{{ t('admin.upcoming') }}</h2>
+  <a [routerLink]="i18n.link('tv')">{{ t('admin.viewSchedule') }}<app-icon name="chevron-right" /></a>
+</div>
+<ul>
+  @for (item of items(); track item.title) {
+    <li>
+      <button type="button" (click)="open(item)">
+        <time>{{ item.time }}</time>
+        <span class="thumb" [style.background]="background(item)"></span>
+        <span class="info"><strong>{{ tr(item.title) }}</strong><small>{{ item.channel }}</small></span>
+        <app-icon name="chevron-right" />
+      </button>
+    </li>
+  }
+</ul>

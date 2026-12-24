@@ -1,0 +1,39 @@
+# Dependencies and package manager caches
+node_modules/
+.npm/
+.pnpm-store/
+
+# Build output and caches
+dist/
+build/
+out-tsc/
+.angular/
+.cache/
+*.tsbuildinfo
+
+# Tests, logs and temporary files
+coverage/
+.nyc_output/
+logs/
+*.log
+tmp/
+temp/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local tools and OS files
+.vscode/
+.idea/
+.codegraph/
+.DS_Store
+Thumbs.db
+Desktop.ini

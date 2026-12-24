@@ -1,0 +1,12 @@
+<div class="head">
+  <h1>{{ t('admin.dashboard') }}</h1>
+  <span class="date">
+    <app-icon name="calendar" />
+    {{ i18n.date(today, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) }}
+  </span>
+</div>
+<div class="grid">
+  <app-live-card [event]="live" />
+  <app-upcoming-list [items]="upcoming" />
+  <app-recent-table class="wide" [items]="recent()" />
+</div>

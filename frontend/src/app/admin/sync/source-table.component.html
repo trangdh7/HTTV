@@ -1,0 +1,60 @@
+<table>
+  <thead><tr>
+    <th>{{ t('admin.sourceName') }}</th>
+    <th>{{ t('admin.category') }}</th>
+    <th>{{ t('admin.lastSync') }}</th>
+    <th>{{ t('admin.status') }}</th>
+    <th>{{ t('admin.automatic') }}</th>
+    <th>{{ t('admin.actions') }}</th>
+  </tr></thead>
+  <tbody>
+    @for (s of service.state().sources; track s.id) {
+      <tr>
+        <td>
+          <div class="source">
+            @if (s.type === 'youtube') {
+              <span class="logo"><i><app-icon name="play" [size]="12" /></i></span>
+            } @else {
+              <span class="logo api"><app-icon name="braces" [size]="22" /></span>
+            }
+            <div>
+              <strong>{{ tr(s.name) }}</strong>
+              <small>{{ s.type === 'youtube' ? 'YouTube · ' + s.address : t('admin.sportsApi') }}</small>
+            </div>
+          </div>
+        </td>
+        <td>{{ catalog.label(s.category) }}</td>
+        <td>{{ s.last ? (s.last | date:'HH:mm, dd/MM') : t('admin.neverSynced') }}</td>
+        <td>
+          <span class="badge" [class.warning]="!s.address" [class.ready]="s.address && !s.last">
+            {{ t(!s.address ? 'admin.disconnected' : s.last ? 'admin.synced' : 'admin.syncReady') }}
+          </span>
+        </td>
+        <td>
+          <button class="switch" role="switch" [attr.aria-checked]="s.automatic"
+            [attr.aria-label]="t('admin.automatic') + ' ' + tr(s.name)" (click)="toggle(s)"></button>
+        </td>
+        <td>
+          <div class="actions">
+            <button [attr.aria-label]="t(s.address ? 'admin.sync' : 'admin.configure') + ' ' + tr(s.name)"
+              (click)="s.address ? service.run(s.id) : edit.emit(s)">
+              <app-icon [name]="s.address ? 'sync' : 'sliders'" [size]="17" />
+            </button>
+            <button [attr.aria-label]="t('admin.moreOptions') + ' ' + tr(s.name)" [attr.aria-expanded]="menu() === s.id"
+              (click)="$event.stopPropagation(); menu.set(menu() === s.id ? null : s.id)">
+              <app-icon name="more" [size]="20" />
+            </button>
+            @if (menu() === s.id) {
+              <div class="menu" [class.above]="$last">
+                <button (click)="edit.emit(s)"><app-icon name="edit" />{{ t('admin.edit') }}</button>
+                <button (click)="remove(s)"><app-icon name="trash" />{{ t('admin.delete') }}</button>
+              </div>
+            }
+          </div>
+        </td>
+      </tr>
+    } @empty {
+      <tr><td colspan="6">{{ t('admin.emptySources') }}</td></tr>
+    }
+  </tbody>
+</table>

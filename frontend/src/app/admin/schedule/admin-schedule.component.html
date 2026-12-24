@@ -1,0 +1,98 @@
+<div class="head">
+  <h1>{{ t('admin.schedule') }}</h1>
+  <button type="button" class="add" (click)="editing.set(null)"><app-icon name="plus" />{{ t('admin.addEvent') }}</button>
+</div>
+
+<div class="calendar">
+  <div class="bar">
+    <button type="button" class="arrow" [attr.aria-label]="t('admin.prevWeek')" (click)="shiftWeek(-1)">
+      <app-icon name="chevron-left" [size]="18" />
+    </button>
+    <button type="button" class="arrow" [attr.aria-label]="t('admin.nextWeek')" (click)="shiftWeek(1)">
+      <app-icon name="chevron-right" [size]="18" />
+    </button>
+    <strong aria-live="polite">{{ month() }}</strong>
+    <button type="button" class="today" (click)="selected.set(today())">{{ t('admin.today') }}</button>
+    <span class="select">
+      <app-icon class="lead" name="tv" />
+      <select #ch (change)="channelId.set(+ch.value)" [attr.aria-label]="t('admin.channel')">
+        <option value="0">{{ t('admin.allChannels') }}</option>
+        @for (c of channels.items(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+      </select>
+      <app-icon name="chevron-down" />
+    </span>
+  </div>
+
+  <div class="days">
+    @for (d of week(); track d.date) {
+      <button type="button" class="day" [attr.aria-pressed]="d.date === selected()"
+        [attr.aria-current]="d.date === today() ? 'date' : null" (click)="selected.set(d.date)">
+        <span>{{ format(d.date, { weekday: 'long' }) }}</span>
+        <strong>{{ d.day }}</strong>
+        <span class="dots" aria-hidden="true">
+          @for (dot of d.dots; track $index) { <i></i> }
+        </span>
+      </button>
+    }
+  </div>
+</div>
+
+<div class="day-head">
+  <h2>{{ format(selected(), { weekday: 'long' }) }}, {{ dayMonth() }}</h2>
+  <span>{{ t('admin.eventCount', { count: events().length }) }}</span>
+  <span class="zone">{{ t('admin.vnTime') }}</span>
+</div>
+
+<ul class="timeline">
+  @for (row of events(); track row.event.id) {
+    <li [class]="row.status">
+      <div class="time">
+        <strong>{{ row.event.start }}</strong>
+        <small>{{ row.event.end }}{{ nextDay(row.event) ? ' +1' : '' }}</small>
+      </div>
+      <span class="dot" aria-hidden="true"></span>
+      <div class="card">
+        <span class="thumb" aria-hidden="true" [style.background]="row.event.color">
+          @if (row.event.image) {
+            <img [src]="row.event.image" alt="" />
+          } @else if (row.teams) {
+            <b>{{ row.teams[0] }}</b><em>VS</em><b>{{ row.teams[1] }}</b>
+          }
+        </span>
+        <span class="info">
+          <strong>{{ row.event.title }}</strong>
+          <small>{{ tr(row.event.note) }}</small>
+        </span>
+        <span class="logo">
+          @if (row.channel; as c) {
+            <app-channel-logo [name]="c.name" [color]="c.color" [logo]="c.logo" />
+            <span class="sr-only">{{ c.name }}</span>
+          }
+        </span>
+        <span class="state"><span class="status">{{ t(statusLabel[row.status]) }}</span></span>
+        <span class="actions">
+          <button type="button" [attr.aria-label]="t('admin.edit') + ' ' + row.event.title" (click)="editing.set(row.event)">
+            <app-icon name="edit" [size]="18" />
+          </button>
+          <button type="button" [attr.aria-label]="t('admin.actions') + ' ' + row.event.title"
+            [attr.aria-expanded]="menu()?.event?.id === row.event.id" (click)="openMenu($event, row.event)">
+            <app-icon name="more" [size]="20" />
+          </button>
+        </span>
+      </div>
+    </li>
+  } @empty {
+    <li class="empty">{{ t('admin.noEvents') }}</li>
+  }
+</ul>
+
+@if (menu(); as m) {
+  <div class="menu" [style.top.px]="m.top" [style.right.px]="m.right">
+    <button type="button" (click)="watch(m.event)"><app-icon name="play" />{{ t('admin.watchNow') }}</button>
+    <button type="button" class="danger" (click)="remove(m.event)"><app-icon name="trash" />{{ t('admin.delete') }}</button>
+  </div>
+}
+
+@if (editing() !== undefined) {
+  <app-event-form-modal [event]="editing() ?? undefined" [date]="selected()" (closed)="closed($event)" />
+}

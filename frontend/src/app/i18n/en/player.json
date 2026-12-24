@@ -1,0 +1,9 @@
+{
+  "pick": "Choose a video file",
+  "demo": "Simulation · No live K+ stream",
+  "close": "Close",
+  "save": "Add to watchlist",
+  "others": "More to watch",
+  "start": "Play",
+  "missing": "This video file is no longer stored in the browser."
+}

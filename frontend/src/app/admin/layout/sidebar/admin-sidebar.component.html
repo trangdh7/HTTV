@@ -1,0 +1,30 @@
+<div class="brand"><span class="logo">K<app-icon name="plus" [size]="18" /></span><span class="label">{{ t('admin.studio') }}</span></div>
+
+<nav [attr.aria-label]="t('admin.menu')">
+  @for (group of groups; track group.title) {
+    <h2 class="label">{{ t(group.title) }}</h2>
+    @for (item of group.items; track item.label) {
+      @if (item.path) {
+        <a class="item" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+          [attr.aria-label]="t(item.label)">
+          <app-icon [name]="item.icon" [size]="18" /><span class="label">{{ t(item.label) }}</span>
+        </a>
+      } @else {
+        <span class="item disabled" [title]="t('admin.soon')">
+          <app-icon [name]="item.icon" [size]="18" /><span class="label">{{ t(item.label) }}</span>
+        </span>
+      }
+    }
+  }
+</nav>
+
+<div class="user">
+  @if (open()) {
+    <button type="button" class="logout" (click)="logout()"><app-icon name="logout" />{{ t('admin.logout') }}</button>
+  }
+  <button type="button" class="profile" [attr.aria-label]="t('admin.account')" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+    <span class="avatar">{{ name().slice(0, 2).toUpperCase() }}</span>
+    <span class="label who"><strong>{{ name() }}</strong><small>{{ t('admin.role') }}</small></span>
+    <app-icon class="label" name="chevrons" />
+  </button>
+</div>

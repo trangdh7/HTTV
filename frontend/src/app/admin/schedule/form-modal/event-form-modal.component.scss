@@ -1,0 +1,29 @@
+input[type='date'],
+input[type='time'] {
+  color-scheme: dark;
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hint {
+  margin-top: -8px;
+  color: var(--admin-muted);
+}
+
+.poster-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  img {
+    width: 104px;
+    height: 58px;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+}

@@ -1,0 +1,9 @@
+@if (!isAdmin()) {
+  <app-header />
+}
+<main [class.page]="isShowPage()">
+  <router-outlet />
+</main>
+@if (!isAdmin()) {
+  <app-player-dialog />
+}

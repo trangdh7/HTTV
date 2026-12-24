@@ -1,0 +1,15 @@
+<!-- Tìm kiếm chưa làm nên để mờ. -->
+<label class="search" [title]="t('admin.soon')">
+  <app-icon name="search" [size]="18" />
+  <input type="search" disabled [placeholder]="t('admin.search')" [attr.aria-label]="t('admin.search')" />
+</label>
+<app-language-switcher />
+<a class="button" [routerLink]="i18n.link('home')" [attr.aria-label]="t('admin.viewSite')">
+  <app-icon name="external" /><span>{{ t('admin.viewSite') }}</span>
+</a>
+<button type="button" class="button primary" [attr.aria-label]="t('admin.quickAdd')" (click)="adding.set(true)">
+  <app-icon name="plus" /><span>{{ t('admin.quickAdd') }}</span>
+</button>
+@if (adding()) {
+  <app-quick-add-modal (closed)="adding.set(false)" />
+}

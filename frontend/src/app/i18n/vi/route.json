@@ -1,0 +1,18 @@
+{
+  "home": "trang-chu",
+  "tv": "truyen-hinh",
+  "channels": "kenh",
+  "hbo": "hbo-go",
+  "watchlist": "danh-sach-xem",
+  "search": "tim-kiem",
+  "packages": "mua-goi",
+  "login": "dang-nhap",
+  "register": "dang-ky",
+  "forgot": "quen-mat-khau",
+  "profile": "ca-nhan",
+  "profilePlan": "ca-nhan/goi",
+  "shows": "chuong-trinh",
+  "showNew": "chuong-trinh/them",
+  "show": "chuong-trinh/:id",
+  "showEdit": "chuong-trinh/:id/sua"
+}

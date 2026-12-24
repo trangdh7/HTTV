@@ -1,0 +1,22 @@
+{
+  "list": "All programmes",
+  "add": "Add programme",
+  "searchName": "Search by name...",
+  "searchNameLabel": "Search by name",
+  "genre": "Genre",
+  "allGenres": "All genres",
+  "loadListError": "Could not load data. Is the backend running?",
+  "empty": "No programmes.",
+  "edit": "Edit",
+  "delete": "Delete",
+  "confirmDelete": "Delete \"{title}\"?",
+  "loadError": "Could not load the programme.",
+  "deleteError": "Delete failed.",
+  "saveError": "Save failed.",
+  "editTitle": "Edit programme",
+  "name": "Title",
+  "year": "Year",
+  "rating": "Rating (0-10)",
+  "description": "Description",
+  "save": "Save"
+}

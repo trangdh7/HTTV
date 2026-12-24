@@ -1,0 +1,16 @@
+{
+  "profile": "Trang cá nhân",
+  "plan": "Gói đang sử dụng",
+  "logout": "Đăng xuất",
+  "title": "Tài khoản",
+  "name": "Họ tên",
+  "email": "Email",
+  "phone": "Số điện thoại",
+  "noPhone": "Chưa cập nhật",
+  "planName": "Gói {name}",
+  "expires": "Thời hạn {duration}, hết hạn ngày {date}",
+  "change": "Đổi gói",
+  "noPlan": "Bạn chưa đăng ký gói nào.",
+  "buy": "Mua gói K+",
+  "signedOut": "Bạn chưa đăng nhập"
+}

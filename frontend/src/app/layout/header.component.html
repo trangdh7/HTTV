@@ -1,0 +1,34 @@
+<header>
+  <a class="logo" [routerLink]="i18n.link('home')" [attr.aria-label]="t('nav.home')">K<span>+</span></a>
+  <nav>
+    <a [routerLink]="i18n.link('home')" routerLinkActive="active">{{ t('nav.home') }}</a>
+    <a [routerLink]="i18n.link('tv')" routerLinkActive="active">{{ t('nav.tv') }}</a>
+    <a [routerLink]="i18n.link('channels')" routerLinkActive="active">{{ t('nav.channels') }}</a>
+    <a [routerLink]="i18n.link('hbo')" routerLinkActive="active">HBO GO</a>
+    <a [routerLink]="i18n.link('watchlist')" routerLinkActive="active">{{ t('nav.watchlist') }}</a>
+  </nav>
+  <a class="search" [routerLink]="i18n.link('search')" [attr.aria-label]="t('header.search')">
+    <app-icon name="search" [size]="32" />
+  </a>
+  <a class="buy" [routerLink]="i18n.link('packages')">{{ t('header.buy') }}</a>
+  <app-language-switcher />
+  @if (account.loggedIn()) {
+    <div class="user">
+      <button type="button" class="toggle" [attr.aria-label]="t('header.account')" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+        <span class="avatar"></span>
+        <app-icon name="chevron-down" />
+      </button>
+      @if (open()) {
+        <div class="menu">
+          <strong>{{ account.user().name }}</strong>
+          <a [routerLink]="i18n.link('profile')" (click)="open.set(false)">{{ t('account.profile') }}</a>
+          <a [routerLink]="i18n.link('profilePlan')" (click)="open.set(false)">{{ t('account.plan') }}</a>
+          <a [routerLink]="i18n.link('watchlist')" (click)="open.set(false)">{{ t('nav.watchlist') }}</a>
+          <button type="button" (click)="logout()">{{ t('account.logout') }}</button>
+        </div>
+      }
+    </div>
+  } @else {
+    <a class="login" [routerLink]="i18n.link('login')">{{ t('auth.login') }}</a>
+  }
+</header>

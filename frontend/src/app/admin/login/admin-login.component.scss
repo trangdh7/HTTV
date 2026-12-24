@@ -1,0 +1,94 @@
+// Kiểu riêng của trang đăng nhập quản trị, không dùng chung với trang người dùng.
+:host {
+  display: block;
+  padding: 24px var(--gutter) 48px;
+}
+
+.lang {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 24px;
+}
+
+.box {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 2rem;
+  background: #181818;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px #0009;
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: 1.8rem;
+}
+
+form,
+label {
+  display: flex;
+  flex-direction: column;
+}
+
+form {
+  gap: 16px;
+}
+
+label {
+  gap: 6px;
+  color: #ccc;
+  font-size: .9rem;
+}
+
+input {
+  background: #222;
+  color: #fff;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  padding: .75rem .9rem;
+  font-size: 1rem;
+  transition: border-color .15s, box-shadow .15s;
+
+  &:hover {
+    border-color: #555;
+  }
+
+  &:focus {
+    outline: 0;
+    border-color: #e8374f;
+    box-shadow: 0 0 0 3px #e8374f40;
+  }
+}
+
+small {
+  color: #f87171;
+}
+
+button {
+  background: #e8374f;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 700;
+  padding: .85rem;
+  margin-top: 4px;
+  transition: background .15s;
+
+  &:hover {
+    background: #cf2a41;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+.note {
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #2a2a2a;
+  color: #aaa;
+  font-size: .8rem;
+}

@@ -1,0 +1,150 @@
+@use '../list-page';
+
+.panel {
+  background: var(--admin-panel);
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .88rem;
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: 19px 24px;
+  text-align: left;
+  border-bottom: 1px solid var(--admin-line);
+}
+
+th {
+  padding-block: 16px;
+  background: #1f2128;
+  color: var(--admin-muted);
+  font-size: .8rem;
+}
+
+tr.dragging {
+  opacity: .4;
+}
+
+.channel,
+.source,
+.actions {
+  display: inline-flex;
+  align-items: center;
+}
+
+.channel {
+  gap: 16px;
+}
+
+.source {
+  gap: 10px;
+}
+
+.actions {
+  gap: 10px;
+}
+
+.grip {
+  display: inline-flex;
+  color: var(--admin-muted);
+  cursor: grab;
+}
+
+.who {
+  display: grid;
+  gap: 4px;
+
+  strong {
+    font-size: .95rem;
+  }
+
+  small {
+    color: var(--admin-muted);
+  }
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+.status.ok {
+  color: #4ade9f;
+  background: #4ade9f1f;
+}
+
+.status.warn {
+  color: #f5b85c;
+  background: #f5b85c26;
+}
+
+.status.unknown {
+  color: var(--admin-muted);
+  background: #ffffff12;
+}
+
+.switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #3a3d46;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    transition: translate .15s;
+  }
+
+  &[aria-checked='true'] {
+    background: var(--admin-accent);
+  }
+
+  &[aria-checked='true']::after {
+    translate: 16px;
+  }
+}
+
+.actions button {
+  display: inline-flex;
+  background: none;
+  border: 0;
+  color: #c9cbd3;
+}
+
+.empty {
+  color: var(--admin-muted);
+  text-align: center;
+}

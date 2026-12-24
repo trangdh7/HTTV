@@ -1,0 +1,12 @@
+{
+  "title": "Get K+",
+  "step1": "1. Choose a term",
+  "step2": "2. Choose a plan",
+  "perMonth": "/month",
+  "money": "{amount} VND",
+  "summary": "{name} plan · {duration}",
+  "submit": "Subscribe",
+  "done": "Subscribed (demo only, you were not charged).",
+  "view": "View current plan",
+  "needLogin": "You need to sign in to subscribe."
+}

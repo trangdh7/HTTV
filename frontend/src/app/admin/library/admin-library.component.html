@@ -1,0 +1,99 @@
+<div class="head">
+  <h1>{{ t('admin.library') }}</h1>
+  <button type="button" class="add" (click)="adding.set(true)"><app-icon name="plus" />{{ t('admin.addVideo') }}</button>
+</div>
+
+<div class="filters">
+  <label class="search">
+    <app-icon name="search" [size]="18" />
+    <input #q type="search" [value]="search()" (input)="search.set(q.value)" [placeholder]="t('admin.searchVideo')"
+      [attr.aria-label]="t('admin.searchVideo')" />
+  </label>
+  <span class="select">
+    <select #cat (change)="category.set(cat.value)" [attr.aria-label]="t('admin.category')">
+      <option value="">{{ t('admin.allCategories') }}</option>
+      @for (c of categories(); track c) { <option [value]="c">{{ catalog.label(c) }}</option> }
+    </select>
+    <app-icon name="chevron-down" />
+  </span>
+  <span class="select">
+    <select #src (change)="source.set(src.value)" [attr.aria-label]="t('admin.source')">
+      <option value="">{{ t('admin.allSources') }}</option>
+      @for (s of sources; track s) { <option [value]="s">{{ s }}</option> }
+    </select>
+    <app-icon name="chevron-down" />
+  </span>
+  <span class="select">
+    <select #st (change)="status.set($any(st.value))" [attr.aria-label]="t('admin.status')">
+      <option value="" [selected]="!status()">{{ t('admin.allStatuses') }}</option>
+      @for (s of statusKeys; track s) { <option [value]="s" [selected]="status() === s">{{ t(statuses[s]) }}</option> }
+    </select>
+    <app-icon name="chevron-down" />
+  </span>
+</div>
+
+<div class="tabs">
+  @for (tab of tabs(); track tab.value) {
+    <button type="button" [attr.aria-pressed]="status() === tab.value" (click)="status.set(tab.value)">
+      {{ t(tab.label) }}<span>{{ tab.count }}</span>
+    </button>
+  }
+</div>
+
+<div class="grid">
+  @for (item of cards(); track item.id) {
+    <article>
+      <button type="button" class="thumb" [style.background]="background(item)"
+        [attr.aria-label]="t('admin.watchNow') + ': ' + tr(item.title)" (click)="watch(item)">
+        @if (item.status === 'live') {
+          <span class="badge live"><app-icon name="live" [size]="14" />{{ t('admin.live') }}</span>
+        } @else if (item.scheduledAt) {
+          <span class="badge"><app-icon name="clock" [size]="14" />{{ item.scheduledAt }}</span>
+        } @else if (item.status === 'draft') {
+          <span class="badge">{{ t('admin.draft') }}</span>
+        }
+        @if (item.duration) { <span class="duration">{{ item.duration }}</span> }
+      </button>
+      <div class="info">
+        <div class="title">
+          <h2 [title]="tr(item.title)">{{ tr(item.title) }}</h2>
+          <button type="button" [attr.aria-label]="t('admin.actions') + ' ' + tr(item.title)"
+            [attr.aria-expanded]="menu()?.item?.id === item.id" (click)="openMenu($event, item)">
+            <app-icon name="more" [size]="20" />
+          </button>
+        </div>
+        <p>
+          @switch (item.source) {
+            @case ('HLS') { <app-icon class="hls" name="live" [size]="18" /> }
+            @case ('YouTube') { <span class="youtube"><app-icon name="play" [size]="10" /></span> }
+            @default { <app-icon name="file-video" [size]="18" /> }
+          }
+          {{ item.source }} · {{ catalog.label(item.category) }}
+        </p>
+      </div>
+    </article>
+  } @empty {
+    <p class="empty">{{ t('admin.noVideos') }}</p>
+  }
+</div>
+
+<div class="foot">
+  <span>{{ t('admin.showingRange', { from: from(), to: to(), total: filtered().length }) }}</span>
+  <app-admin-pager [page]="page()" [pages]="pages()" (go)="go($event)" />
+</div>
+
+@if (menu(); as m) {
+  <div class="menu" [style.top.px]="m.top" [style.right.px]="m.right">
+    <button type="button" (click)="watch(m.item)"><app-icon name="play" />{{ t('admin.watchNow') }}</button>
+    @if (m.item.status === 'published') {
+      <button type="button" (click)="content.setStatus(m.item.id, 'draft')"><app-icon name="edit" />{{ t('admin.unpublish') }}</button>
+    } @else {
+      <button type="button" (click)="content.setStatus(m.item.id, 'published')"><app-icon name="upload" />{{ t('admin.publish') }}</button>
+    }
+    <button type="button" class="danger" (click)="remove(m.item)"><app-icon name="trash" />{{ t('admin.delete') }}</button>
+  </div>
+}
+
+@if (adding()) {
+  <app-quick-add-modal (closed)="adding.set(false)" />
+}

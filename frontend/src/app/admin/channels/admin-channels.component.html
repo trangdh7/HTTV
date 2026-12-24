@@ -1,0 +1,119 @@
+<div class="head">
+  <h1>{{ t('admin.channels') }}</h1>
+  <button type="button" class="add" (click)="editing.set(null)"><app-icon name="plus" />{{ t('admin.addChannel') }}</button>
+</div>
+
+<div class="filters">
+  <label class="search">
+    <app-icon name="search" [size]="18" />
+    <input #q type="search" [value]="search()" (input)="search.set(q.value)" [placeholder]="t('admin.searchChannel')"
+      [attr.aria-label]="t('admin.searchChannel')" />
+  </label>
+  <span class="select">
+    <select #cat (change)="category.set(cat.value)" [attr.aria-label]="t('admin.category')">
+      <option value="">{{ t('admin.allCategories') }}</option>
+      @for (c of categories(); track c) { <option [value]="c">{{ catalog.label(c) }}</option> }
+    </select>
+    <app-icon name="chevron-down" />
+  </span>
+  <span class="select">
+    <select #src (change)="source.set(src.value)" [attr.aria-label]="t('admin.source')">
+      <option value="">{{ t('admin.allSources') }}</option>
+      @for (s of sources; track s) { <option [value]="s">{{ s }}</option> }
+    </select>
+    <app-icon name="chevron-down" />
+  </span>
+  <span class="select">
+    <select #st (change)="status.set(st.value)" [attr.aria-label]="t('admin.health')">
+      <option value="">{{ t('admin.allStatuses') }}</option>
+      @for (h of healthKeys; track h) { <option [value]="h">{{ t(health[h]) }}</option> }
+    </select>
+    <app-icon name="chevron-down" />
+  </span>
+</div>
+
+<div class="panel">
+  <div class="scroll" (scroll)="menu.set(undefined)">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ t('admin.channel') }}</th>
+          <th>{{ t('admin.category') }}</th>
+          <th>{{ t('admin.source') }}</th>
+          <th>{{ t('admin.health') }}</th>
+          <th>{{ t('admin.visible') }}</th>
+          <th>{{ t('admin.actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of rows(); track c.id) {
+          <tr [class.dragging]="dragging() === c.id" (dragover)="dragOver($event)" (drop)="drop($event, c.id)">
+            <td>
+              <span class="channel">
+                <!-- Kéo để xếp lại; dùng bàn phím thì chọn Chuyển lên/xuống trong menu. -->
+                <span class="grip" draggable="true" [title]="t('admin.drag')" (dragstart)="dragStart($event, c.id)"
+                  (dragend)="dragging.set(undefined)"><app-icon name="grip" [size]="18" /></span>
+                <app-channel-logo [name]="c.name" [color]="c.color" [logo]="c.logo" />
+                <span class="who">
+                  <strong>{{ c.name }}</strong>
+                  <small>{{ t('admin.channelNumber', { number: number(c) }) }}</small>
+                </span>
+              </span>
+            </td>
+            <td>{{ catalog.label(c.category) }}</td>
+            <td>
+              <span class="source">
+                @switch (c.source) {
+                  @case ('HLS') { <app-icon class="hls" name="live" [size]="18" /> }
+                  @case ('YouTube') { <span class="youtube"><app-icon name="play" [size]="10" /></span> }
+                  @default { <app-icon name="file-video" [size]="18" /> }
+                }
+                {{ c.source }}
+              </span>
+            </td>
+            <td><span class="status" [class]="c.health">{{ t(health[c.health]) }}</span></td>
+            <td>
+              <button type="button" role="switch" class="switch" [attr.aria-checked]="c.visible"
+                [attr.aria-label]="t('admin.showChannel', { name: c.name })" (click)="toggle(c)"></button>
+            </td>
+            <td>
+              <span class="actions">
+                <button type="button" [attr.aria-label]="t('admin.edit') + ' ' + c.name" (click)="editing.set(c)">
+                  <app-icon name="edit" [size]="18" />
+                </button>
+                <button type="button" [attr.aria-label]="t('admin.actions') + ' ' + c.name"
+                  [attr.aria-expanded]="menu()?.channel?.id === c.id" (click)="openMenu($event, c)">
+                  <app-icon name="more" [size]="20" />
+                </button>
+              </span>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td class="empty" colspan="6">{{ t('admin.noChannels') }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="foot">
+    <span>{{ t('admin.showing', { shown: rows().length, total: filtered().length }) }}</span>
+    <app-admin-pager [page]="page()" [pages]="pages()" (go)="go($event)" />
+  </div>
+</div>
+
+@if (menu(); as m) {
+  <div class="menu" [style.top.px]="m.top" [style.right.px]="m.right">
+    <button type="button" (click)="watch(m.channel)"><app-icon name="play" />{{ t('admin.watchNow') }}</button>
+    <button type="button" [disabled]="filtered()[0].id === m.channel.id" (click)="step(m.channel, -1)">
+      <app-icon name="chevron-up" />{{ t('admin.moveUp') }}
+    </button>
+    <button type="button" [disabled]="filtered().at(-1)?.id === m.channel.id" (click)="step(m.channel, 1)">
+      <app-icon name="chevron-down" />{{ t('admin.moveDown') }}
+    </button>
+    <button type="button" class="danger" (click)="remove(m.channel)"><app-icon name="trash" />{{ t('admin.delete') }}</button>
+  </div>
+}
+
+@if (editing() !== undefined) {
+  <app-channel-form-modal [channel]="editing() ?? undefined" (closed)="editing.set(undefined)" />
+}
