@@ -1,16 +1,19 @@
 import { online, upload } from '../../../remote';
 import { CategoryService } from '../../categories/category.service';
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { background } from '../../../home/tile';
 import { I18nService } from '../../../i18n/i18n.service';
+import { ACCESS, Access } from '../../../packages/plans';
 import { PlayerService } from '../../../player/player.service';
 import { deleteVideo, saveVideo } from '../../../player/video-store';
 import { IconComponent } from '../../../shared/icon.component';
 import { ContentService } from '../../content.service';
 import { MediaLink, parseMediaLink } from '../media-link';
 import { readPoster } from '../poster';
+import { QuickAddDraft } from '../quick-add-draft';
 
 /** Form thêm nhanh, dùng chung cho modal và trang. */
 @Component({
@@ -27,6 +30,14 @@ export class QuickAddFormComponent {
   private player = inject(PlayerService);
   categories = this.catalog.videos;
 
+  private router = inject(Router);
+  private draft = inject(QuickAddDraft);
+  /** Đang nằm trên trang đầy đủ (không phải modal). */
+  page = input(false);
+  protected canOpenPage = this.router.url !== '/admin/quick-add';
+  protected accessNames = ACCESS;
+  protected groups = Object.keys(ACCESS) as Access[];
+
   /** Phát ra khi đã lưu xong hoặc bấm Hủy. */
   done = output<void>();
 
@@ -37,8 +48,9 @@ export class QuickAddFormComponent {
     type: 'video' as 'video' | 'live',
     showOnHome: true,
     description: '',
+    access: '' as '' | 'free' | Access,
   });
-  protected value = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
+  value = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
   /** Video chọn từ máy. Đã chọn file thì bỏ qua ô liên kết. */
   file = signal<File | null>(null);
   fileError = signal(false);
@@ -73,6 +85,21 @@ export class QuickAddFormComponent {
     return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : undefined;
   });
   preview = computed(() => background({ title: '', color: '#3a3d46', image: this.thumbnail() }));
+
+  constructor() {
+    const kept = this.draft.take();
+    if (!kept) return;
+    this.form.patchValue(kept.values);
+    this.file.set(kept.file);
+    this.poster.set(kept.poster);
+    this.more.set(true);
+  }
+
+  openPage() {
+    this.draft.keep({ values: this.form.getRawValue(), file: this.file(), poster: this.poster() });
+    this.done.emit();
+    void this.router.navigateByUrl('/admin/quick-add');
+  }
 
   async pickPoster(input: HTMLInputElement) {
     const file = input.files?.[0];
@@ -117,7 +144,7 @@ export class QuickAddFormComponent {
         return;
       }
     }
-    const { category, type, showOnHome, description } = this.form.getRawValue();
+    const { category, type, showOnHome, description, access } = this.form.getRawValue();
     const item = {
       title: this.title(),
       category,
@@ -129,6 +156,7 @@ export class QuickAddFormComponent {
       url,
       showOnHome,
       description: description.trim(),
+      access: access || null,
     };
     // Trình duyệt hết chỗ thì giữ form lại để người dùng không mất nội dung đã nhập.
     this.saveError.set(!await this.content.add(item));

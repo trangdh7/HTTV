@@ -61,7 +61,7 @@
         </span>
         <span class="info">
           <strong>{{ row.event.title }}</strong>
-          <small>{{ tr(row.event.note) }}</small>
+          <small>{{ tr(row.event.note) }}{{ row.hasSource ? '' : (row.event.note ? ' · ' : '') + t('admin.noSource') }}</small>
         </span>
         <span class="logo">
           @if (row.channel; as c) {

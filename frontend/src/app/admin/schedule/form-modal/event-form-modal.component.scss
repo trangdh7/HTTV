@@ -27,3 +27,30 @@ input[type='time'] {
     border-radius: 6px;
   }
 }
+
+.sources {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: .85rem;
+
+  legend {
+    margin-bottom: 10px;
+    padding: 0;
+    font-weight: 700;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  input {
+    accent-color: var(--accent);
+    margin: 0;
+  }
+}

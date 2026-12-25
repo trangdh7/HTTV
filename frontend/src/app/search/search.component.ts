@@ -4,24 +4,16 @@ import { BackLinkComponent } from '../shared/back-link.component';
 import { Component, computed, signal, inject } from '@angular/core';
 import { Program } from '../player/player.service';
 import { ProgramGridComponent } from '../shared/program-grid.component';
-import { MATCH_DAYS } from '../tv/matches.data';
+import { ChannelService } from '../admin/channels/channel.service';
+import { ScheduleService } from '../admin/schedule/schedule.service';
 
 // Bỏ dấu để gõ "bat pho" vẫn ra "Bát phở".
 function normalize(text: string) {
   return text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
 }
 
-// Dữ liệu mẫu: các trận trong lịch thi đấu và vài chương trình khác.
+// Vài chương trình giới thiệu, ngoài lịch phát sóng.
 const PROGRAMS: (Program & { date?: string; time?: string })[] = [
-  ...MATCH_DAYS.flatMap((day) =>
-    day.matches.map((m) => ({
-      title: m.title,
-      meta: m.channel + ' · content.epl',
-      color: '#1d4e7a',
-      date: day.date,
-      time: m.time,
-    })),
-  ),
   { title: 'content.dutchGp', meta: 'K+SPORT1 · Formula 1', color: '#a34a00' },
   { title: 'UFC 319 · Du Plessis – Chimaev', meta: 'K+SPORT2 · UFC', color: '#444444' },
   { title: 'LIV Golf Michigan Team Championship', meta: 'K+SPORT2 · Golf', color: '#0f5132' },
@@ -63,9 +55,21 @@ export class SearchComponent {
   t = this.i18n.t;
   tr = this.i18n.tr;
   query = signal('');
+  private schedule = inject(ScheduleService);
+  private channels = inject(ChannelService);
+  /** Các sự kiện trong lịch phát sóng. */
+  private events = computed(() => {
+    const names = new Map(this.channels.items().filter((c) => c.visible).map((c) => [c.id, c.name]));
+    return this.schedule.items()
+      .filter((e) => (!e.status || e.status === 'published') && names.has(e.channelId))
+      .map((e) => ({
+        title: e.title, meta: names.get(e.channelId)!, color: e.color, image: e.image,
+        target: { type: 'event' as const, targetId: e.id }, date: e.date, time: e.start,
+      }));
+  });
   results = computed(() => {
     const term = normalize(this.query().trim());
-    return PROGRAMS.filter((p) => normalize(this.tr(p.title) + ' ' + this.tr(p.meta)).includes(term)).map((p) =>
+    return [...this.events(), ...PROGRAMS].filter((p) => normalize(this.tr(p.title) + ' ' + this.tr(p.meta)).includes(term)).map((p) =>
       p.date ? { ...p, badge: this.i18n.date(p.date, { day: '2-digit', month: '2-digit', timeZone: 'UTC' }) + ' · ' + p.time } : p,
     );
   });

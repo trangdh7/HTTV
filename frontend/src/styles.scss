@@ -16,3 +16,11 @@ button { cursor: pointer; }
 .card { display: block; background: #1c1c1c; border-radius: 8px; padding: 1rem; margin-bottom: .75rem; color: inherit; text-decoration: none; }
 .card a { color: var(--accent-text); margin-right: .5rem; }
 .error { color: #f87171; }
+
+// Nút dạng liên kết dùng chung. Ghép .btn với một kiểu màu: .btn-primary (nền đỏ) hoặc .btn-outline (viền, rê chuột thì nền đỏ).
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: .5rem .75rem; border: 1px solid transparent; border-radius: 4px; white-space: nowrap; text-decoration: none; transition: background .15s, border-color .15s, color .15s; }
+.btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.btn.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.btn-outline { border-color: var(--accent); color: #fff; }
+.btn.btn-outline:hover { background: var(--accent); color: var(--on-accent); }

@@ -5,7 +5,8 @@ import { ContentService } from '../admin/content.service';
 import type { Program } from '../player/player.service';
 import { Access, PlanService } from './plans';
 
-const CATEGORIES: Record<string, Access> = {
+/** Nhóm nội dung mặc định theo danh mục; danh mục không có ở đây thì xem miễn phí. */
+export const CATEGORIES: Record<string, Access> = {
   'admin.sports': 'sports', 'admin.football': 'sports', 'admin.racing': 'sports',
   'admin.martial': 'sports', 'admin.golf': 'sports',
   'admin.movies': 'movies', 'content.movies': 'movies', 'content.series': 'movies', 'content.documentary': 'movies',
@@ -42,7 +43,10 @@ export class AccessService {
   }
 
   private groupOf({ title, meta }: Program): Access | undefined {
-    const category = this.content.items().find(v => v.title === title)?.category
+    const video = this.content.items().find(v => v.title === title);
+    // Quản trị viên đã chọn quyền xem cho video thì theo lựa chọn đó.
+    if (video?.access) return video.access === 'free' ? undefined : video.access;
+    const category = video?.category
       ?? this.channels.items().find(c => c.name === title)?.category;
     if (category && CATEGORIES[category]) return CATEGORIES[category];
     return NAMES.find(([pattern]) => pattern.test(`${meta} ${title}`))?.[1];

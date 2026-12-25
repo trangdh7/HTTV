@@ -16,20 +16,6 @@
     </select>
     <app-icon name="chevron-down" />
   </span>
-  <span class="select">
-    <select #src (change)="source.set(src.value)" [attr.aria-label]="t('admin.source')">
-      <option value="">{{ t('admin.allSources') }}</option>
-      @for (s of sources; track s) { <option [value]="s">{{ s }}</option> }
-    </select>
-    <app-icon name="chevron-down" />
-  </span>
-  <span class="select">
-    <select #st (change)="status.set(st.value)" [attr.aria-label]="t('admin.health')">
-      <option value="">{{ t('admin.allStatuses') }}</option>
-      @for (h of healthKeys; track h) { <option [value]="h">{{ t(health[h]) }}</option> }
-    </select>
-    <app-icon name="chevron-down" />
-  </span>
 </div>
 
 <div class="panel">
@@ -39,8 +25,6 @@
         <tr>
           <th>{{ t('admin.channel') }}</th>
           <th>{{ t('admin.category') }}</th>
-          <th>{{ t('admin.source') }}</th>
-          <th>{{ t('admin.health') }}</th>
           <th>{{ t('admin.visible') }}</th>
           <th>{{ t('admin.actions') }}</th>
         </tr>
@@ -62,17 +46,6 @@
             </td>
             <td>{{ catalog.label(c.category) }}</td>
             <td>
-              <span class="source">
-                @switch (c.source) {
-                  @case ('HLS') { <app-icon class="hls" name="live" [size]="18" /> }
-                  @case ('YouTube') { <span class="youtube"><app-icon name="play" [size]="10" /></span> }
-                  @default { <app-icon name="file-video" [size]="18" /> }
-                }
-                {{ c.source }}
-              </span>
-            </td>
-            <td><span class="status" [class]="c.health">{{ t(health[c.health]) }}</span></td>
-            <td>
               <button type="button" role="switch" class="switch" [attr.aria-checked]="c.visible"
                 [attr.aria-label]="t('admin.showChannel', { name: c.name })" (click)="toggle(c)"></button>
             </td>
@@ -89,7 +62,7 @@
             </td>
           </tr>
         } @empty {
-          <tr><td class="empty" colspan="6">{{ t('admin.noChannels') }}</td></tr>
+          <tr><td class="empty" colspan="4">{{ t('admin.noChannels') }}</td></tr>
         }
       </tbody>
     </table>

@@ -1,0 +1,52 @@
+@if (locked(); as need) {
+  <div class="poster" [style.background]="background(program())"></div>
+  <small role="alert">{{ t('player.locked', { content: t(access[need]) }) }}</small>
+  <a class="pick" [routerLink]="i18n.link('packages')" (click)="player.close()">{{ t('player.upgrade') }}</a>
+} @else if (channel() && (!url() || finished())) {
+  <div class="poster full" [style.background]="background({ title: program().title, color: program().color, image: airing()?.image })"></div>
+  <div class="off" role="status">
+    <strong>{{ t(finished() ? 'player.finished' : airing() ? 'player.contentSoon' : 'player.noSchedule') }}</strong>
+    @if (next(); as n) { <small>{{ t('player.upNext', { time: n.start, title: tr(n.title) }) }}</small> }
+  </div>
+} @else if (videoUrl()) {
+  <video [src]="videoUrl()" controls autoplay></video>
+} @else if (waiting()) {
+  <div class="poster full" [style.background]="background(program())"></div>
+  <button type="button" class="start" [attr.aria-label]="t('player.start')" (click)="started.set(true)">
+    <app-icon name="play" [size]="28" />
+  </button>
+} @else if (youtube()) {
+  @for (key of [slot()]; track key) {
+    <iframe #frame (load)="listen()" [src]="youtube()" [title]="tr(program().title)" [attr.tabindex]="live() ? -1 : null"
+      allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+  }
+} @else if (source()) {
+  @for (key of [slot()]; track key) {
+    <video #stream (loadedmetadata)="player.resume(stream); sync(stream)" (play)="sync(stream)" (seeked)="sync(stream)"
+      (playing)="playing.set(true)" (pause)="playing.set(false); player.progress(stream)" (ended)="channel() && finished.set(true)"
+      [src]="source()" [controls]="!live()" [muted]="startMuted()" autoplay></video>
+  }
+} @else if (local()) {
+  @if (source() === null) { <small role="alert">{{ t('player.missing') }}</small> }
+} @else {
+  <div class="poster" [style.background]="background(program())"></div>
+  <button type="button" class="pick" (click)="file.click()"><app-icon name="play" [size]="14" /> {{ t('player.pick') }}</button>
+  <small>{{ t('player.demo') }}</small>
+  <input #file type="file" accept="video/*" hidden (change)="pick(file)" />
+}
+@if (live() && !finished() && !videoUrl() && !waiting() && !locked() && (youtube() || source())) {
+  <!-- Lớp che: không cho bấm vào video để tạm dừng, tua hay mở YouTube. -->
+  <div class="shield" [class.covered]="!playing() || (!!youtube() && !revealed())"
+    [style.background]="background(program())" (dblclick)="fullscreen()">
+    @if (!playing()) {
+      <button type="button" class="start" [attr.aria-label]="t('player.start')" (click)="play()"><app-icon name="play" [size]="28" /></button>
+    }
+  </div>
+  <div class="bar">
+    <button type="button" [attr.aria-label]="t(muted() ? 'player.unmute' : 'player.mute')" (click)="toggleSound()">
+      <app-icon [name]="muted() ? 'mute' : 'volume'" [size]="20" />
+    </button>
+    <button type="button" [attr.aria-label]="t('player.fullscreen')" (click)="fullscreen()"><app-icon name="fullscreen" [size]="20" /></button>
+  </div>
+}
+<ng-content />

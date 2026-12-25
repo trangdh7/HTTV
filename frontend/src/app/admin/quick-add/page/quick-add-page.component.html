@@ -1,7 +1,10 @@
 <app-back-link path="/admin" label="admin.dashboard" />
 <div class="narrow">
   <h1>{{ t('admin.quickAdd') }}</h1>
-  <div class="card">
-    <app-quick-add-form (done)="back()" />
+  <div class="columns">
+    <div class="card">
+      <app-quick-add-form #form [page]="true" (done)="back()" />
+    </div>
+    <app-quick-add-preview [form]="form" />
   </div>
 </div>

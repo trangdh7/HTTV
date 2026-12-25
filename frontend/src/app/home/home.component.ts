@@ -22,4 +22,8 @@ export class HomeComponent {
   });
   rows = computed(() => this.layout().rows.filter(r => r.visible)
     .map(row => ({ row, items: this.service.tiles(row) })).filter(r => r.items.length));
+  recent = computed(() => {
+    const displayed = new Set(this.rows().flatMap(r => r.items));
+    return this.service.homeVideos().filter(video => video.showOnHome && !displayed.has(video));
+  });
 }

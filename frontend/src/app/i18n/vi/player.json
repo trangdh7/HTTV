@@ -7,5 +7,12 @@
   "start": "Phát",
   "missing": "Không còn file video này trên trình duyệt.",
   "locked": "Gói của bạn chưa có nội dung {content}.",
-  "upgrade": "Xem gói cước"
+  "upgrade": "Xem gói cước",
+  "noSchedule": "Kênh chưa có lịch phát lúc này",
+  "contentSoon": "Nội dung sẽ được cập nhật",
+  "finished": "Chương trình đã phát xong",
+  "upNext": "Tiếp theo {time}: {title}",
+  "mute": "Tắt tiếng",
+  "unmute": "Bật tiếng",
+  "fullscreen": "Toàn màn hình"
 }

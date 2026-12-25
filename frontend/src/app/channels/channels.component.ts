@@ -4,7 +4,6 @@ import { Component, inject } from '@angular/core';
 import { Program } from '../player/player.service';
 import { ProgramGridComponent } from '../shared/program-grid.component';
 import { ChannelListComponent } from '../tv/channel-list.component';
-import { CHANNELS } from './channels.data';
 
 @Component({
   selector: 'app-channels',
@@ -12,7 +11,7 @@ import { CHANNELS } from './channels.data';
   template: `
     <app-back-link />
     <h1>{{ t('nav.channels') }}</h1>
-    <app-channel-list [channels]="channels" />
+    <app-channel-list />
     <h2>{{ t('channels.highlights') }}</h2>
     <app-program-grid [programs]="highlights" />
   `,
@@ -25,8 +24,6 @@ import { CHANNELS } from './channels.data';
 export class ChannelsComponent {
   protected i18n = inject(I18nService);
   t = this.i18n.t;
-  channels = CHANNELS;
-
   highlights: Program[] = [
     { title: 'content.dutchGp', meta: 'K+SPORT1 · Formula 1', color: '#a34a00' },
     { title: 'UFC 319 · Du Plessis – Chimaev', meta: 'K+SPORT2 · UFC', color: '#444444' },

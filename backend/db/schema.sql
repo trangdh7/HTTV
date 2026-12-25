@@ -303,6 +303,7 @@ CREATE TABLE dbo.videos (
   scheduled_at     DATETIME2(3) NULL,
   duration_seconds BIGINT NULL CHECK (duration_seconds BETWEEN 0 AND 4294967295),
   show_on_home     BIT NOT NULL DEFAULT 0,
+  access           NVARCHAR(10) NULL CHECK (access IN (N'free',N'sports',N'movies',N'kids',N'hbo')), -- NULL: theo danh mục
   sync_source_id   BIGINT NULL,
   external_id      NVARCHAR(100) NULL, -- Mã ở nguồn đồng bộ, ví dụ id video YouTube
   created_at       DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(),
@@ -436,6 +437,8 @@ END;');
 -- Video phát trong sự kiện. NULL nghĩa là phát luồng stream_url của kênh.
 ALTER TABLE dbo.schedule_events ADD video_id BIGINT NULL
   CONSTRAINT fk_events_video FOREIGN KEY REFERENCES dbo.videos (id);
+-- Link hoặc file tải lên riêng cho sự kiện, dùng khi không chọn video thư viện.
+ALTER TABLE dbo.schedule_events ADD stream_url NVARCHAR(2048) NULL;
 
 -- Gói nào xem được kênh nào. Kênh không có dòng nào là kênh miễn phí.
 CREATE TABLE dbo.plan_channels (
@@ -532,6 +535,13 @@ BEGIN
                AND a.status IN (N''draft'',N''published'') AND e.status IN (N''draft'',N''published''))
     THROW 50002, N''Bình luận viên bị trùng giờ.'', 1;
 END;');
+-- Chạy một lần cho database đã tạo trước khi có cột quyền xem của video:
+-- sqlcmd -S .\SQLEXPRESS -E -b -f 65001 -i backend/db/add-video-access.sql
+USE [tv_channel];
+GO
+IF COL_LENGTH('dbo.videos', 'access') IS NULL
+  ALTER TABLE dbo.videos ADD access NVARCHAR(10) NULL
+    CHECK (access IN (N'free',N'sports',N'movies',N'kids',N'hbo'));
 
 -- =====================================================================
 -- DỮ LIỆU MẪU (lấy từ frontend và backend/src/store.ts)
@@ -619,8 +629,9 @@ FROM (
 JOIN dbo.categories c ON c.code = s.category
 ORDER BY s.ord;
 
-INSERT INTO dbo.videos (title, category_id, source, status, color, duration_seconds, scheduled_at)
+INSERT INTO dbo.videos (title, category_id, source, status, color, duration_seconds, show_on_home, scheduled_at)
 SELECT s.title, c.id, s.source, s.status, s.color, s.duration,
+       CASE WHEN s.category = N'admin.football' THEN 1 ELSE 0 END,
        CASE WHEN s.status = N'scheduled' THEN DATEADD(HOUR, 21, @midnightUtc) END
 FROM (
             SELECT 1 AS ord, N'Man City – Tottenham' AS title, N'admin.football' AS category, N'HLS' AS source, N'live' AS status, N'#1d4e7a' AS color, CAST(NULL AS BIGINT) AS duration

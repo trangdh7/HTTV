@@ -1,8 +1,9 @@
 import { online, rows, reload, upload, api, commit, category, categoryId } from '../remote';
-import { Injectable, signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { LOCAL_PREFIX, deleteVideo } from '../player/video-store';
 import type { Content } from './dashboard/dashboard.data';
 import { LIBRARY } from './library/library.data';
+import type { Access } from '../packages/plans';
 
 const KEY = 'demo-library';
 // Khoá cũ chỉ chứa nội dung tự thêm; đọc một lần để không mất.
@@ -12,6 +13,8 @@ export interface SavedContent extends Content {
   url: string;
   showOnHome: boolean;
   description: string;
+  /** Không có thì theo danh mục. */
+  access?: 'free' | Access | null;
 }
 
 export type LibraryItem = Content & Partial<SavedContent> & { id: number; durationSeconds?:number };
@@ -33,18 +36,26 @@ function load(): LibraryItem[] {
   return list.map((item, i) => ({ id: i + 1, ...item }));
 }
 
-// Bản demo: thư viện chỉ lưu trên trình duyệt này, chưa gửi lên backend.
 @Injectable({ providedIn: 'root' })
 export class ContentService {
   /** Mới nhất đứng đầu. */
   items = signal(load());
 
+  constructor() {
+    if (online) return;
+    const sync = (event: StorageEvent) => {
+      if (event.key === KEY && event.storageArea === localStorage) this.items.set(load());
+    };
+    window.addEventListener('storage', sync);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('storage', sync));
+  }
+
   /** Trả về false nếu trình duyệt không còn chỗ lưu. */
   add(item: SavedContent) {
     if (online) return commit(async()=>{
-      const {title,category,source,status,color,image,url,description,showOnHome}=item;
+      const {title,category,source,status,color,image,url,description,showOnHome,access}=item;
       await api('videos','POST',{title,source,status,color,categoryId:categoryId(category),
-        imageUrl:await upload(image),mediaUrl:url,description,showOnHome});
+        imageUrl:await upload(image),mediaUrl:url,description,showOnHome,access});
       await reload('videos');
       this.items.set(load());
     });
@@ -56,7 +67,7 @@ export class ContentService {
     if (online) return void commit(async()=>{
       const v=this.items().find(i=>i.id===id)!;
       await api('videos/'+id,'PUT',{title:v.title,categoryId:categoryId(v.category),source:v.source,status,
-        color:v.color,imageUrl:v.image,mediaUrl:v.url,description:v.description,showOnHome:v.showOnHome,
+        color:v.color,imageUrl:v.image,mediaUrl:v.url,description:v.description,showOnHome:v.showOnHome,access:v.access,
         durationSeconds:v.durationSeconds == null ? null : Number(v.durationSeconds)});
       await reload('videos');
       this.items.set(load());

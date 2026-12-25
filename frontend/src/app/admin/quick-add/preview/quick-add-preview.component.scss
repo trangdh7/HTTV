@@ -1,0 +1,93 @@
+:host {
+  display: block;
+  padding: 20px 24px;
+  background: var(--admin-panel);
+  border: 1px solid var(--admin-line);
+  border-radius: 14px;
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-size: 1.1rem;
+}
+
+h3 {
+  margin: 20px 0 10px;
+  font-size: .85rem;
+  color: var(--admin-muted);
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+  color: var(--admin-muted);
+  font-size: .85rem;
+
+  iframe,
+  video {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+
+article {
+  display: grid;
+  gap: 6px;
+  max-width: 320px;
+
+  strong {
+    overflow-wrap: anywhere;
+  }
+
+  small,
+  p {
+    color: var(--admin-muted);
+  }
+
+  p {
+    margin: 0;
+    font-size: .85rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+}
+
+.badge {
+  position: absolute;
+  top: 8px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.live {
+  left: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.access {
+  right: 8px;
+  background: #15803d;
+  color: #fff;
+
+  &.paid {
+    background: #ffd580;
+    color: #111;
+  }
+}

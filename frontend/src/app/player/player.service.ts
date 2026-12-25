@@ -1,9 +1,11 @@
 import { online, remote, rows, api, commit } from '../remote';
-import { Injectable, effect, signal } from '@angular/core';
+import { Injectable, effect, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { I18nService } from '../i18n/i18n.service';
 
 type Target = {type:'video'|'channel'|'event';targetId:number};
 interface Viewing extends Target {id:number; title:string;image?:string;positionSeconds?:number}
-type Media = {id:number;name?:string;title:string;color:string;streamUrl?:string;mediaUrl?:string;channelId?:number;videoId?:number};
+type Media = {id:number;name?:string;title:string;color:string;streamUrl?:string;mediaUrl?:string;channelId?:number;videoId?:number;playUrl?:string};
 
 function media(target:Target) {
   const name = target.type==='event' ? 'schedule' : target.type+'s';
@@ -11,12 +13,14 @@ function media(target:Target) {
 }
 function source(target:Target) {
   const item=media(target);
+  if (target.type==='event') return item?.playUrl;
   if (item?.videoId) return media({type:'video',targetId:item.videoId})?.mediaUrl;
   if (item?.channelId) return media({type:'channel',targetId:item.channelId})?.streamUrl;
   return item?.streamUrl ?? item?.mediaUrl;
 }
 function identify(program:Program):Target|undefined {
   if (program.target) return program.target;
+  if (program.channelId) return {type:'channel',targetId:program.channelId};
   for (const type of ['video','channel','event'] as const) {
     const list = rows<Media>(type==='event'?'schedule':type+'s');
     const item = list.find(r=>(r.name ?? r.title)===program.title);
@@ -27,7 +31,7 @@ function identify(program:Program):Target|undefined {
 function savedList(key:string):Program[] {
   return (rows<Viewing>(key) ?? []).map(r=>{
     const target = {type:r.type,targetId:Number(r.targetId)};
-    return {title:r.title,image:r.image ?? undefined,meta:'',target,url:source(target),color:media(target)?.color ?? '#242631'};
+    return {title:r.title,image:r.image ?? undefined,meta:'',target,channelId:r.type==='channel' ? target.targetId : undefined,url:source(target),color:media(target)?.color ?? '#242631'};
   });
 }
 
@@ -39,6 +43,8 @@ export interface Program {
   image?: string;
   /** Liên kết video để phát; không có thì popup cho chọn file từ máy. */
   url?: string;
+  /** Xem một kênh: nội dung và phút đang phát lấy từ lịch phát sóng, bỏ qua `url`. */
+  channelId?: number;
   /** Nhãn nhỏ đè trên ảnh, ví dụ ngày giờ phát sóng. */
   badge?: string;
 }
@@ -56,6 +62,8 @@ function load(): Map<string, Program> {
 
 @Injectable({ providedIn: 'root' })
 export class PlayerService {
+  private router = inject(Router);
+  private i18n = inject(I18nService);
   /** Chương trình đang mở trong popup; undefined là đang đóng. */
   current = signal<Program | undefined>(undefined);
   // Danh sách xem: lưu trên trình duyệt này, chưa gửi lên backend.
@@ -82,8 +90,14 @@ export class PlayerService {
         if (remote.user && !remote.admin) void this.record(target,this.position(target));
       }
     }
-    this.current.set(program);
     this.history.update(list => [program, ...list.filter(p => p.title !== program.title)].slice(0, 20));
+    // Kênh có trang xem riêng; khu vực admin thì xem thử ngay trong popup.
+    if (program.channelId && !this.router.url.startsWith('/admin')) {
+      this.current.set(undefined);
+      void this.router.navigateByUrl(this.i18n.link('channel', program.channelId));
+      return;
+    }
+    this.current.set(program);
   }
 
   close() {
@@ -101,6 +115,8 @@ export class PlayerService {
 
   resume(video:HTMLVideoElement) {
     const target=this.current()?.target;
+    // Kênh phát theo giờ, không xem tiếp từ chỗ cũ.
+    if (this.current()?.channelId) return;
     if (online && target && remote.user && Number.isFinite(video.duration)) {
       const point=this.position(target);
       if (point>0 && point<video.duration-3) video.currentTime=point;
@@ -109,7 +125,7 @@ export class PlayerService {
 
   progress(video:HTMLVideoElement) {
     const target=this.current()?.target;
-    if (online && remote.user && !remote.admin && target && Number.isFinite(video.currentTime)) {
+    if (online && remote.user && !remote.admin && !this.current()?.channelId && target && Number.isFinite(video.currentTime)) {
       void this.record(target,Math.floor(video.currentTime));
     }
   }

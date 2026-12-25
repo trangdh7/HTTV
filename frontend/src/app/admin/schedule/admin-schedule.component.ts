@@ -5,7 +5,9 @@ import { PlayerService } from '../../player/player.service';
 import { IconComponent } from '../../shared/icon.component';
 import { ChannelLogoComponent } from '../channels/channel-logo.component';
 import { ChannelService } from '../channels/channel.service';
+import { ContentService } from '../content.service';
 import { EventFormModalComponent } from './form-modal/event-form-modal.component';
+import { eventUrl } from './on-air';
 import { EventStatus, ScheduleEvent, addDays, nextDay, status, today } from './schedule.data';
 import { ScheduleService } from './schedule.service';
 
@@ -33,6 +35,7 @@ export class AdminScheduleComponent {
   channels = inject(ChannelService);
   private schedule = inject(ScheduleService);
   private player = inject(PlayerService);
+  private content = inject(ContentService);
 
   statusLabel = STATUS;
   nextDay = nextDay;
@@ -66,6 +69,7 @@ export class AdminScheduleComponent {
         return {
           event,
           status: status(event, this.now()),
+          hasSource: !!eventUrl(event, this.content.items()),
           channel: this.channels.items().find((c) => c.id === event.channelId),
           /** Chưa có ảnh mà tên dạng 'A – B' thì vẽ hai chữ viết tắt. */
           teams: teams.length === 2 ? teams.map((name) => name.slice(0, 3).toUpperCase()) : undefined,
@@ -112,8 +116,7 @@ export class AdminScheduleComponent {
   }
 
   watch(event: ScheduleEvent) {
-    const channel = this.channels.items().find((c) => c.id === event.channelId);
-    this.player.open({ title: event.title, meta: this.tr(event.note), color: event.color, url: channel?.url });
+    this.player.open({ title: event.title, meta: this.tr(event.note), color: event.color, url: eventUrl(event, this.content.items()) });
   }
 
   remove(event: ScheduleEvent) {

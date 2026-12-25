@@ -3,6 +3,8 @@ export interface Tile {
   title: string;
   sub?: string;
   url?: string;
+  /** Ô của một kênh: bấm vào thì xem theo lịch phát sóng. */
+  channelId?: number;
   color: string;
   image?: string;
 }

@@ -1,3 +1,23 @@
 {
-  "highlights": "Sport highlights"
+  "highlights": "Sport highlights",
+  "noSchedule": "Nothing scheduled",
+  "empty": "No channels yet.",
+  "schedule": "Schedule",
+  "today": "Today, {date}",
+  "prevDay": "Previous day",
+  "nextDay": "Next day",
+  "pickDate": "Pick a date",
+  "live": "Live",
+  "airing": "On air",
+  "noEvents": "Nothing scheduled on this day.",
+  "replay": "Replay {title}",
+  "replaying": "Replaying",
+  "fromStart": "Watch from start",
+  "toLive": "Back to live",
+  "favourite": "Add channel to watchlist",
+  "share": "Share",
+  "copied": "Link copied",
+  "switch": "Switch channel",
+  "all": "All channels",
+  "notFound": "Channel not found."
 }

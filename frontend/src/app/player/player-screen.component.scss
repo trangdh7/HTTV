@@ -1,0 +1,30 @@
+:host {
+  position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .75rem;
+}
+button { border: 0; background: none; color: inherit; }
+iframe { border: 0; }
+video, iframe, .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.poster { opacity: .55; }
+.poster.full { opacity: 1; }
+.start { position: relative; display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.pick { position: relative; background: var(--accent); color: var(--on-accent); border-radius: 4px; padding: .5rem 1rem; font-weight: 700; }
+small { position: relative; }
+a.pick { color: var(--on-accent); text-decoration: none; }
+
+// Trong suốt khi đang phát, chỉ hiện nền lúc đang chờ.
+.shield { position: absolute; inset: 0; display: grid; place-items: center; }
+.shield:not(.covered) { background: transparent !important; }
+.bar { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
+.bar button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: rgb(0 0 0 / .65); }
+:host(:fullscreen) { aspect-ratio: auto; border-radius: 0; }
+
+.off {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 16px 24px;
+  border-radius: 8px;
+  background: #000b;
+  text-align: center;
+}

@@ -1,0 +1,24 @@
+<h2>{{ t('admin.preview') }}</h2>
+<div class="screen">
+  @if (youtube(); as src) {
+    <iframe [src]="src" [title]="form().title()" allow="encrypted-media; fullscreen" allowfullscreen></iframe>
+  } @else if (source()) {
+    <video [src]="source()" [poster]="form().poster()" controls preload="metadata"></video>
+  } @else {
+    <app-icon name="video" [size]="32" />
+    <span>{{ t('admin.previewEmpty') }}</span>
+  }
+</div>
+
+<h3>{{ t('admin.previewCard') }}</h3>
+<article>
+  <span class="thumb" [style.background]="form().preview()">
+    @if (form().value().type === 'live') { <span class="badge live">{{ t('admin.live') }}</span> }
+    <span class="badge access" [class.paid]="paid()">
+      {{ paid() ? t('admin.accessPaid', { content: paid() }) : t('admin.accessFree') }}
+    </span>
+  </span>
+  <strong>{{ form().title() || t('admin.name') }}</strong>
+  <small>{{ form().catalog.label(form().value().category ?? '') }}@if (form().link(); as link) { · {{ link.source }} }</small>
+  @if (form().value().description; as text) { <p>{{ text }}</p> }
+</article>

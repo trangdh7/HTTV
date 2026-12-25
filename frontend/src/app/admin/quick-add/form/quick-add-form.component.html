@@ -83,6 +83,17 @@
       </fieldset>
     </div>
 
+    <label class="field">{{ t('admin.access') }}
+      <span class="select">
+        <app-icon name="ticket" [size]="18" />
+        <select formControlName="access">
+          <option value="">{{ t('admin.accessAuto') }}</option>
+          <option value="free">{{ t('admin.accessFree') }}</option>
+          @for (g of groups; track g) { <option [value]="g">{{ t('admin.accessPaid', { content: t(accessNames[g]) }) }}</option> }
+        </select>
+      </span>
+    </label>
+
     <label class="toggle">{{ t('admin.showOnHome') }}
       <input type="checkbox" role="switch" formControlName="showOnHome" />
     </label>
@@ -94,6 +105,11 @@
       <label class="field">{{ t('admin.description') }}
         <textarea formControlName="description" rows="3"></textarea>
       </label>
+      @if (!page() && canOpenPage) {
+        <button type="button" class="upload" (click)="openPage()">
+          <app-icon name="external" [size]="18" />{{ t('admin.openPage') }}
+        </button>
+      }
     }
   </div>
 

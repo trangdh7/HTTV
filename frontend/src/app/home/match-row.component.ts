@@ -17,8 +17,8 @@ import { Tile, background } from './tile';
     <app-carousel [label]="tr(heading())">
       @for (m of items(); track $index) {
         <article [attr.aria-label]="tr(m.title)" tabindex="0" role="button"
-          (click)="player.open({ title: m.title, meta: heading(), color: m.color, image: m.image, url: m.url })"
-          (keydown.enter)="player.open({ title: m.title, meta: heading(), color: m.color, image: m.image, url: m.url })">
+          (click)="player.open({ title: m.title, meta: heading(), color: m.color, image: m.image, url: m.url, channelId: m.channelId })"
+          (keydown.enter)="player.open({ title: m.title, meta: heading(), color: m.color, image: m.image, url: m.url, channelId: m.channelId })">
           <div class="thumb" [style.background]="background(m)"></div>
           <strong>{{ tr(m.title) }}</strong>
           <small>{{ tr(m.sub ?? '') }}</small>

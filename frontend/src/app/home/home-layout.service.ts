@@ -1,5 +1,5 @@
 import { online, rows, api, upload, commit } from '../remote';
-import { Injectable, inject, signal } from '@angular/core';
+import { computed, Injectable, inject, signal } from '@angular/core';
 import { CategoryService } from '../admin/categories/category.service';
 import { ChannelService } from '../admin/channels/channel.service';
 import { ContentService } from '../admin/content.service';
@@ -82,8 +82,14 @@ export class HomeLayoutService {
     return { title: b.title, image: b.image || video?.image, color: video?.color ?? '#23345b', url: video?.url };
   }
 
+  readonly homeVideos = computed(() => {
+    const categories = new Set(this.catalog.videos());
+    return this.content.items().filter(v => (v.status === 'live' || v.status === 'published')
+      && v.showOnHome !== false && categories.has(v.category));
+  });
+
   tiles(row: Section): Tile[] {
-    const videos = this.content.items().filter(v => v.status === 'live' || v.status === 'published');
+    const videos = this.homeVideos();
     let items: Tile[];
     switch (row.source) {
       case 'categories':
@@ -96,7 +102,7 @@ export class HomeLayoutService {
         break;
       case 'channels':
         items = this.channels.items().filter(c => c.visible).map(c => ({
-          title: c.name, image: c.logo, color: c.color, url: c.url,
+          title: c.name, image: c.logo, color: c.color, channelId: c.id,
         }));
         break;
       case 'history':

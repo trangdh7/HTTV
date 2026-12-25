@@ -14,5 +14,6 @@
   "shows": "chuong-trinh",
   "showNew": "chuong-trinh/them",
   "show": "chuong-trinh/:id",
-  "showEdit": "chuong-trinh/:id/sua"
+  "showEdit": "chuong-trinh/:id/sua",
+  "channel": "kenh/:id"
 }

@@ -12,6 +12,14 @@ export interface ScheduleEvent {
   channelId: number;
   color: string;
   image?: string;
+  /** Video lấy từ thư viện. */
+  videoId?: number | null;
+  /** Link trực tiếp hoặc file tải lên, dùng khi không chọn từ thư viện. */
+  url?: string | null;
+  /** Chỉ có khi chạy với API: link máy chủ cho phép phát. */
+  playUrl?: string | null;
+  /** Chỉ có khi chạy với API. */
+  status?: string;
 }
 
 const OFFSET = '+07:00';

@@ -10,7 +10,7 @@
   <a class="search" [routerLink]="i18n.link('search')" [attr.aria-label]="t('header.search')">
     <app-icon name="search" [size]="32" />
   </a>
-  <a class="buy" [routerLink]="i18n.link('packages')">{{ t('header.buy') }}</a>
+  <a class="btn btn-primary buy" [routerLink]="i18n.link('packages')">{{ t('header.buy') }}</a>
   <app-language-switcher />
   @if (account.loggedIn()) {
     <div class="user">
@@ -29,6 +29,6 @@
       }
     </div>
   } @else {
-    <a class="login" [routerLink]="i18n.link('login')">{{ t('auth.login') }}</a>
+    <a class="btn btn-outline" [routerLink]="i18n.link('login')">{{ t('auth.login') }}</a>
   }
 </header>

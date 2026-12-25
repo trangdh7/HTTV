@@ -2,6 +2,7 @@ import { Router, RequestHandler } from 'express';
 import { z } from 'zod';
 import { admin, authentication, idParam } from './auth';
 import { ApiError, Query } from './database';
+import { viewerAccess } from './access';
 
 const visible = z.boolean().default(true);
 const sortOrder = z.int32().default(0);
@@ -28,6 +29,7 @@ export const catalogBodies = {
     scheduledAt: z.iso.datetime({ offset: true }).nullable().default(null),
     durationSeconds: z.int().min(0).max(4294967295).nullable().default(null),
     showOnHome: z.boolean().default(false),
+    access: z.enum(['free', 'sports', 'movies', 'kids', 'hbo']).nullable().default(null),
   }).refine(v => v.status !== 'scheduled' || v.scheduledAt, 'Cần scheduledAt khi hẹn giờ'),
 };
 export type Resource = keyof typeof catalogBodies;
@@ -36,12 +38,6 @@ const rules = {
   categories: { public: 'is_visible=1', order: 'sort_order,id', extra: '' },
   channels: { public: 'is_visible=1', order: 'sort_order,id', extra: ',health,checked_at AS checkedAt' },
   videos: { public: "status IN ('published','live')", order: 'updated_at DESC,id DESC', extra: ',updated_at AS updatedAt' },
-};
-
-const requiredAccess: Record<string,string> = {
-  'admin.sports':'sports','admin.football':'sports','admin.racing':'sports','admin.martial':'sports','admin.golf':'sports',
-  'admin.movies':'movies','content.movies':'movies','content.series':'movies','content.documentary':'movies',
-  'content.kids':'kids','admin.kids':'kids','content.hbo':'hbo',
 };
 
 export function catalog(db: Query) {
@@ -84,21 +80,10 @@ export function catalog(db: Query) {
       }
       const rows = await db(`${select} WHERE ${where.join(' AND ')} ORDER BY ${spec.order}`, params);
       if (!full && table !== 'categories' && rows.length) {
-        const [permissions] = await db(`DECLARE @current TABLE(plan_id nvarchar(30),access_json nvarchar(200));
-          INSERT @current SELECT p.id,p.access_json FROM dbo.subscriptions s JOIN dbo.plans p ON p.id=s.plan_id
-            WHERE s.user_id=@uid AND s.status='active' AND s.starts_at<=SYSUTCDATETIME() AND s.expires_at>SYSUTCDATETIME();
-          SELECT (SELECT id,code FROM dbo.categories WHERE is_visible=1 FOR JSON PATH) AS categories,
-            (SELECT a.value AS [name] FROM @current p CROSS APPLY OPENJSON(p.access_json) a FOR JSON PATH) AS allowed,
-            (SELECT DISTINCT channel_id AS id FROM dbo.plan_channels
-             WHERE channel_id NOT IN (SELECT channel_id FROM dbo.plan_channels WHERE plan_id IN (SELECT plan_id FROM @current))
-             FOR JSON PATH) AS locked`,{uid:res.locals.user?.id ?? null});
-        const access = new Set<string>(JSON.parse(permissions.allowed ?? '[]').map((a:{name:string})=>a.name));
-        const groups = new Map<number,string>(JSON.parse(permissions.categories ?? '[]').map((p:{id:number;code:string})=>[p.id,p.code]));
-        const locked = new Set<number>(JSON.parse(permissions.locked ?? '[]').map((p:{id:number})=>p.id));
+        const blocked = await viewerAccess(db, res.locals.user?.id);
         for (const row of rows) {
-          const category = groups.get(Number(row.categoryId));
-          const group = category && requiredAccess[category];
-          if (!category || (group && !access.has(group)) || (table==='channels' && locked.has(Number(row.id)))) {
+          const { locked, group } = blocked(row.categoryId, row.access, table === 'channels' ? row.id : undefined);
+          if (locked) {
             row[table==='videos' ? 'mediaUrl' : 'streamUrl'] = null;
             row.requiredAccess = group;
           }

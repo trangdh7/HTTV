@@ -30,6 +30,7 @@ export class AdminSidebarComponent {
         { label: 'admin.dashboard', icon: 'dashboard', path: '/admin' },
         { label: 'admin.channels', icon: 'tv', path: '/admin/channels' },
         { label: 'admin.library', icon: 'video', path: '/admin/library' },
+        { label: 'admin.quickAdd', icon: 'plus', path: '/admin/quick-add' },
         { label: 'admin.schedule', icon: 'calendar', path: '/admin/schedule' },
         { label: 'admin.categories', icon: 'layers', path: '/admin/categories' },
       ],

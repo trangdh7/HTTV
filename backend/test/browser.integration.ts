@@ -66,5 +66,24 @@ test('Chrome → Angular → Express → SQL Server', async t=>{
     await page.goto('/admin/'+path);
     await page.locator('h1').first().waitFor();
   }
+  await page.goto('/admin/quick-add');
+  const form = page.locator('app-quick-add-form');
+  await form.locator('[formcontrolname=url]').fill('https://example.com/quick-add-check.mp4');
+  await form.locator('[formcontrolname=category]').selectOption('content.series');
+  const saved = page.waitForResponse(r => r.url().endsWith('/api/videos') && r.request().method() === 'POST');
+  await form.locator('button.secondary').click();
+  assert.equal((await saved).status(), 201);
+  await form.waitFor({state:'detached'});
+  await page.goto('/admin/library');
+  await page.locator('.head button.add').click();
+  await form.locator('[formcontrolname=url]').fill('https://example.com/library-check.mp4');
+  await form.locator('[formcontrolname=category]').selectOption('admin.football');
+  await form.locator('[formcontrolname=showOnHome]').uncheck({force:true});
+  await form.locator('button.secondary').click();
+  await form.waitFor({state:'detached'});
+  await page.getByText('library-check',{exact:true}).first().waitFor();
+  await page.goto('/trang-chu');
+  await page.locator('app-home app-match-row').getByText('quick-add-check',{exact:true}).waitFor();
+  assert.equal(await page.locator('app-home').getByText('library-check',{exact:true}).count(),0);
   assert.deepEqual(errors,[]);
 });

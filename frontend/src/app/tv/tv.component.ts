@@ -1,9 +1,7 @@
 import { I18nService } from '../i18n/i18n.service';
 import { BackLinkComponent } from '../shared/back-link.component';
 import { Component, inject } from '@angular/core';
-import { CHANNELS } from '../channels/channels.data';
 import { ChannelListComponent } from './channel-list.component';
-import { MATCH_DAYS } from './matches.data';
 import { ScheduleComponent } from './schedule.component';
 
 @Component({
@@ -16,9 +14,9 @@ import { ScheduleComponent } from './schedule.component';
       <h2>{{ t('tv.fixtures') }}</h2>
       <small>{{ t('tv.round') }}</small>
     </div>
-    <app-schedule [days]="days" />
+    <app-schedule />
     <h2>{{ t('nav.channels') }}</h2>
-    <app-channel-list [channels]="channels" />
+    <app-channel-list />
   `,
   styles: `
     :host { display: block; padding: 40px var(--gutter) 48px; }
@@ -32,7 +30,4 @@ import { ScheduleComponent } from './schedule.component';
 export class TvComponent {
   protected i18n = inject(I18nService);
   t = this.i18n.t;
-  days = MATCH_DAYS;
-
-  channels = CHANNELS;
 }

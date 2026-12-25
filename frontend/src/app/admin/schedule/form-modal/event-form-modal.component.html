@@ -36,6 +36,48 @@
       </div>
       @if (overnight()) { <small class="hint">{{ t('admin.overnight') }}</small> }
 
+      <fieldset class="sources">
+        <legend>{{ t('admin.source') }}</legend>
+        @for (k of kinds; track k.value) {
+          <label><input type="radio" formControlName="kind" [value]="k.value" />{{ t(k.label) }}</label>
+        }
+      </fieldset>
+      @switch (form.controls.kind.value) {
+        @case ('library') {
+          <label class="field">{{ t('admin.libraryVideo') }}
+            <span class="control">
+              <app-icon name="video" [size]="18" />
+              <select formControlName="videoId">
+                <option [ngValue]="0" disabled>{{ t('admin.chooseVideo') }}</option>
+                @for (v of content.items(); track v.id) {
+                  <option [ngValue]="v.id" [disabled]="!v.url">{{ tr(v.title) }}{{ v.url ? '' : ' · ' + t('admin.noFile') }}</option>
+                }
+              </select>
+              <app-icon class="arrow" name="chevron-down" />
+            </span>
+          </label>
+        }
+        @case ('upload') {
+          <div class="poster-row">
+            <button type="button" class="secondary" (click)="videoInput.click()">
+              <app-icon name="upload" [size]="18" />{{ t('admin.pickVideoFile') }}
+            </button>
+            <small>{{ file()?.name ?? (uploaded() ? t('admin.hasFile') : '') }}</small>
+            <input #videoInput type="file" [accept]="videoTypes" hidden (change)="pickVideo(videoInput)" />
+          </div>
+          @if (fileError()) { <small class="error" role="alert">{{ t('admin.badFile') }}</small> }
+        }
+        @case ('link') {
+          <label class="field">{{ t('admin.linkLabel') }}
+            <span class="control">
+              <app-icon name="link" [size]="18" />
+              <input type="url" formControlName="link" placeholder="https://" autocomplete="off" />
+            </span>
+          </label>
+          @if (badLink()) { <small class="error" role="alert">{{ t('admin.badLink') }}</small> }
+        }
+      }
+
       <div class="field">{{ t('admin.poster') }}
         <div class="poster-row">
           @if (image()) { <img [src]="image()" alt="" /> }
@@ -54,7 +96,7 @@
     @if (saveError()) { <p class="error full" role="alert">{{ t('admin.saveFailed') }}</p> }
     <div class="footer">
       <button type="button" class="secondary" (click)="close()">{{ t('admin.cancel') }}</button>
-      <button type="submit" class="primary" [disabled]="!valid()">
+      <button type="submit" class="primary" [disabled]="!valid() || saving()">
         <app-icon name="check" [size]="18" />{{ t(event() ? 'admin.saveChanges' : 'admin.save') }}
       </button>
     </div>

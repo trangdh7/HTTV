@@ -4,6 +4,7 @@ import { ProfileComponent } from './account/profile.component';
 import { ForgotPasswordComponent } from './auth/forgot-password.component';
 import { LoginComponent } from './auth/login.component';
 import { RegisterComponent } from './auth/register.component';
+import { ChannelWatchComponent } from './channels/channel-watch.component';
 import { ChannelsComponent } from './channels/channels.component';
 import { HboComponent } from './hbo/hbo.component';
 import { HomeComponent } from './home/home.component';
@@ -24,6 +25,7 @@ const PAGES: Record<Page, Route> = {
   home: { component: HomeComponent },
   tv: { component: TvComponent },
   channels: { component: ChannelsComponent },
+  channel: { component: ChannelWatchComponent },
   hbo: { component: HboComponent },
   watchlist: { component: WatchlistComponent },
   search: { component: SearchComponent },

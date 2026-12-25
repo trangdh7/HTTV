@@ -14,5 +14,6 @@
   "shows": "shows",
   "showNew": "shows/new",
   "show": "shows/:id",
-  "showEdit": "shows/:id/edit"
+  "showEdit": "shows/:id/edit",
+  "channel": "channels/:id"
 }

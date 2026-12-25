@@ -1,3 +1,23 @@
 {
-  "highlights": "Thể thao nổi bật"
+  "highlights": "Thể thao nổi bật",
+  "noSchedule": "Chưa có lịch phát",
+  "empty": "Chưa có kênh nào.",
+  "schedule": "Lịch phát sóng",
+  "today": "Hôm nay, {date}",
+  "prevDay": "Ngày trước",
+  "nextDay": "Ngày sau",
+  "pickDate": "Chọn ngày",
+  "live": "Trực tiếp",
+  "airing": "Đang phát",
+  "noEvents": "Ngày này chưa có lịch.",
+  "replay": "Xem lại {title}",
+  "replaying": "Đang xem lại",
+  "fromStart": "Xem từ đầu",
+  "toLive": "Về trực tiếp",
+  "favourite": "Thêm kênh vào danh sách xem",
+  "share": "Chia sẻ",
+  "copied": "Đã chép liên kết",
+  "switch": "Chuyển kênh",
+  "all": "Tất cả kênh",
+  "notFound": "Không tìm thấy kênh."
 }

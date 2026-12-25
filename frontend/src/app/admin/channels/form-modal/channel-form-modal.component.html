@@ -35,42 +35,6 @@
         </span>
       </label>
 
-      <h3>{{ t('admin.source') }}</h3>
-      <label class="field">{{ t('admin.format') }}
-        <span class="control">
-          <app-icon name="live" [size]="18" />
-          <select formControlName="source">
-            @for (f of formats; track f.value) { <option [value]="f.value">{{ f.label }}</option> }
-          </select>
-          <app-icon class="arrow" name="chevron-down" />
-        </span>
-      </label>
-      <label class="field">{{ t('admin.streamLink') }}
-        <span class="control">
-          <app-icon name="link" [size]="18" />
-          <input type="url" formControlName="url" placeholder="https://" autocomplete="off" />
-        </span>
-      </label>
-      @if (badLink()) { <small class="error" role="alert">{{ t('admin.badLink') }}</small> }
-      @if (wrongFormat()) { <small class="error" role="alert">{{ t('admin.wrongFormat') }}</small> }
-
-      <div class="check-row">
-        <span class="state" role="status" [class]="checking() ? '' : health()">
-          @if (checking()) {
-            {{ t('admin.checking') }}
-          } @else if (health() === 'ok') {
-            <app-icon name="check-circle" [size]="18" />{{ t('admin.connected') }}
-          } @else if (health() === 'warn') {
-            <app-icon name="close" [size]="18" />{{ t('admin.notConnected') }}
-          } @else {
-            {{ t('admin.healthUnknown') }}
-          }
-        </span>
-        <button type="button" class="secondary" [disabled]="!link() || checking()" (click)="check()">
-          <app-icon name="sync" [size]="18" />{{ t('admin.recheck') }}
-        </button>
-      </div>
-
       <label class="toggle">{{ t('admin.showOnSite') }}
         <input type="checkbox" role="switch" formControlName="visible" />
       </label>

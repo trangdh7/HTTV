@@ -1,6 +1,9 @@
 @if (banners().length) {
   <app-banner-row [items]="banners()" [seconds]="layout().seconds" />
 }
+@if (recent().length) {
+  <app-match-row heading="admin.recent" [items]="recent()" [schedule]="false" />
+}
 @for (r of rows(); track r.row) {
   @if (r.row.source === 'categories') {
     <app-category-row [heading]="r.row.title" [items]="r.items" />

@@ -1,0 +1,94 @@
+<app-back-link to="channels" label="nav.channels" />
+@if (channel(); as c) {
+  <div class="watch">
+    <section class="main">
+      <app-player-screen [program]="program()!" [replay]="replay()" [fromStart]="fromStart()" />
+      <div class="meta">
+        <app-channel-logo class="large" [name]="c.name" [color]="c.color" [logo]="c.logo" />
+        <div class="title">
+          <h1>{{ shown() ? tr(shown()!.title) : c.name }}</h1>
+          <p>
+            @if (replay()) { <span class="tag">{{ t('channels.replaying') }}</span> }
+            @else if (shown()) { <span class="tag">{{ t('channels.live') }}</span> }
+            @if (shown(); as e) { {{ c.name }} @if (e.note) { · {{ tr(e.note) }} } · {{ e.start }} – {{ e.end }} }
+            @else { {{ t('channels.noSchedule') }} }
+          </p>
+        </div>
+        @if (replay()) {
+          <a class="action" [routerLink]="i18n.link('channel', c.id)"><app-icon name="live" [size]="18" />{{ t('channels.toLive') }}</a>
+        } @else if (canRestart()) {
+          <button type="button" class="action" (click)="fromStart.set(!fromStart())">
+            <app-icon [name]="fromStart() ? 'live' : 'history'" [size]="18" />{{ t(fromStart() ? 'channels.toLive' : 'channels.fromStart') }}
+          </button>
+        }
+        <button type="button" class="round" [class.saved]="player.saved().has(c.name)"
+          [attr.aria-pressed]="player.saved().has(c.name)" [attr.aria-label]="t('channels.favourite')"
+          (click)="player.toggle(program()!)"><app-icon name="heart" [size]="18" /></button>
+        <button type="button" class="round" [attr.aria-label]="t('channels.share')" (click)="share(c.name)">
+          <app-icon [name]="copied() ? 'check' : 'share'" [size]="18" />
+        </button>
+        <span class="sr-only" role="status">{{ copied() ? t('channels.copied') : '' }}</span>
+      </div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <header>
+          <h2>{{ t('channels.schedule') }}</h2>
+          <button type="button" class="icon" [attr.aria-label]="t('channels.pickDate')" (click)="openPicker(picker)">
+            <app-icon name="calendar" [size]="18" />
+          </button>
+          <input #picker class="picker" type="date" tabindex="-1" aria-hidden="true" [value]="date()"
+            (change)="picker.value && date.set(picker.value)" />
+        </header>
+        <div class="day">
+          <button type="button" class="icon" [attr.aria-label]="t('channels.prevDay')" (click)="shift(-1)"><app-icon name="chevron-left" /></button>
+          <strong aria-live="polite">{{ dayLabel() }}</strong>
+          <button type="button" class="icon" [attr.aria-label]="t('channels.nextDay')" (click)="shift(1)"><app-icon name="chevron-right" /></button>
+        </div>
+        <ul>
+          @for (row of events(); track row.event.id) {
+            <li [class]="row.status" [class.current]="row.event.id === shown()?.id">
+              <time>{{ row.event.start }}</time>
+              <span class="info">
+                <strong>{{ tr(row.event.title) }}</strong>
+                @if (row.status === 'live') { <small class="on">{{ t('channels.airing') }}</small> }
+                @else if (row.event.note) { <small>{{ tr(row.event.note) }}</small> }
+              </span>
+              @if (row.status === 'live') {
+                <span class="on"><app-icon name="live" [size]="18" /></span>
+              } @else if (row.status === 'upcoming') {
+                <button type="button" class="icon" [class.saved]="player.saved().has(row.event.title)"
+                  [attr.aria-pressed]="player.saved().has(row.event.title)"
+                  [attr.aria-label]="t('grid.save', { title: tr(row.event.title) })" (click)="player.toggle(eventProgram(row.event))">
+                  <app-icon [name]="player.saved().has(row.event.title) ? 'check' : 'plus'" [size]="18" />
+                </button>
+              } @else if (row.replayable) {
+                <a class="icon" [routerLink]="i18n.link('channel', c.id)" [queryParams]="{ event: row.event.id }"
+                  [attr.aria-label]="t('channels.replay', { title: tr(row.event.title) })"><app-icon name="history" [size]="18" /></a>
+              }
+            </li>
+          } @empty {
+            <li class="empty">{{ t('channels.noEvents') }}</li>
+          }
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="heading">
+    <h2>{{ t('channels.switch') }}</h2>
+    <a [routerLink]="i18n.link('channels')">{{ t('channels.all') }} <app-icon name="chevron-right" /></a>
+  </div>
+  <div class="switch">
+    @for (o of others(); track o.channel.id) {
+      <a [routerLink]="i18n.link('channel', o.channel.id)" [attr.aria-current]="o.channel.id === c.id ? 'page' : null">
+        <app-channel-logo [name]="o.channel.name" [color]="o.channel.color" [logo]="o.channel.logo" />
+        <span class="sr-only">{{ o.channel.name }}</span>
+        <span class="now">{{ o.event ? tr(o.event.title) : t('channels.noSchedule') }}</span>
+      </a>
+    }
+  </div>
+} @else {
+  <p>{{ t('channels.notFound') }}</p>
+}

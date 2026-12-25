@@ -1,20 +1,13 @@
 import { CategoryService } from '../categories/category.service';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { I18nService } from '../../i18n/i18n.service';
-import type { Key } from '../../i18n/types';
 import { PlayerService } from '../../player/player.service';
 import { IconComponent } from '../../shared/icon.component';
 import { AdminPagerComponent } from '../pager/admin-pager.component';
 import { ChannelLogoComponent } from './channel-logo.component';
 import { ChannelService } from './channel.service';
-import { AdminChannel, Health } from './channels.data';
+import { AdminChannel } from './channels.data';
 import { ChannelFormModalComponent } from './form-modal/channel-form-modal.component';
-
-const HEALTH: Record<Health, Key> = {
-  ok: 'admin.healthOk',
-  warn: 'admin.healthWarn',
-  unknown: 'admin.healthUnknown',
-};
 
 const PAGE_SIZE = 10;
 
@@ -36,29 +29,20 @@ export class AdminChannelsComponent {
   channels = inject(ChannelService);
   private player = inject(PlayerService);
   categories = this.catalog.channels;
-  sources = ['HLS', 'YouTube', 'MP4'];
-  health = HEALTH;
-  healthKeys = Object.keys(HEALTH) as Health[];
-
   search = signal('');
   category = signal('');
-  source = signal('');
-  status = signal('');
-
   filtered = computed(() => {
     const text = this.search().trim().toLowerCase();
     return this.channels.items().filter(
       (c) =>
         c.name.toLowerCase().includes(text) &&
-        (!this.category() || c.category === this.category()) &&
-        (!this.source() || c.source === this.source()) &&
-        (!this.status() || c.health === this.status()),
+        (!this.category() || c.category === this.category()),
     );
   });
 
   pages = computed(() => Math.max(1, Math.ceil(this.filtered().length / PAGE_SIZE)));
   // Đổi bộ lọc thì về trang đầu; xoá bớt kênh thì không để trang vượt quá số trang.
-  private filters = computed(() => [this.search(), this.category(), this.source(), this.status()].join('|'));
+  private filters = computed(() => [this.search(), this.category()].join('|'));
   private chosenPage = linkedSignal({ source: this.filters, computation: () => 1 });
   page = computed(() => Math.min(this.chosenPage(), this.pages()));
   rows = computed(() => this.filtered().slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE));
@@ -92,7 +76,7 @@ export class AdminChannelsComponent {
   }
 
   watch(channel: AdminChannel) {
-    this.player.open({ title: channel.name, meta: this.catalog.label(channel.category), color: channel.color, url: channel.url });
+    this.player.open({ title: channel.name, meta: this.catalog.label(channel.category), color: channel.color, channelId: channel.id });
   }
 
   /** Đổi chỗ với kênh liền trước (-1) hoặc liền sau (1) trong danh sách đang lọc. */

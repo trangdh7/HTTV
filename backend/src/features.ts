@@ -10,6 +10,8 @@ export type Endpoint = {
   level: 'admin' | 'user' | 'public';
   body?: z.ZodType;
   filters?: string[];
+  /** Đường public nhưng vẫn nhận ra người dùng nếu có gửi token. */
+  optionalAuth?: boolean;
   handle: (db: Query) => RequestHandler;
 };
 
@@ -18,7 +20,8 @@ export function features(db: Query, endpoints: Endpoint[]) {
   const auth = authentication(db);
   for (const e of endpoints) {
     const guards = e.level === 'public' ? [] : e.level === 'admin' ? [auth, admin] : [auth];
-    router[e.method](e.path, ...guards, e.handle(db));
+    const optional: RequestHandler = (req, res, next) => req.headers.authorization ? auth(req, res, next) : next();
+    router[e.method](e.path, ...guards, ...(e.optionalAuth ? [optional] : []), e.handle(db));
   }
   return router;
 }

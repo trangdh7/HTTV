@@ -7,5 +7,12 @@
   "start": "Play",
   "missing": "This video file is no longer stored in the browser.",
   "locked": "Your plan does not include {content}.",
-  "upgrade": "View plans"
+  "upgrade": "View plans",
+  "noSchedule": "Nothing is scheduled right now",
+  "contentSoon": "This programme will be available soon",
+  "finished": "This programme has finished",
+  "upNext": "Up next {time}: {title}",
+  "mute": "Mute",
+  "unmute": "Unmute",
+  "fullscreen": "Full screen"
 }
